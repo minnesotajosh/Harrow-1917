@@ -67,6 +67,30 @@
   #ring button.on{border-color:var(--accent);background:rgba(70,56,28,.95)}
   #ring .badge{display:flex;align-items:center;gap:3px;background:rgba(18,14,10,.9);border:1px solid var(--accent);padding:2px 5px 2px 2px;font:10px monospace;color:var(--accent);height:38px;margin-right:3px}
   #ring .badge span{display:flex;flex-direction:column;line-height:1.2}
+  body.fullmap{display:block;overflow:hidden}
+  body.fullmap #app{padding:0;gap:0}
+  body.fullmap #side{display:none!important}
+  body.fullmap #wrap{border:none}
+  body.fullmap #top{position:fixed;left:0;right:0;top:0;z-index:3;background:linear-gradient(rgba(15,13,10,.92),rgba(15,13,10,.55));border:none;padding:4px 8px;flex-wrap:wrap;gap:4px}
+  body.fullmap #top h1{font-size:13px;letter-spacing:2px}
+  body.fullmap #top button{padding:2px 6px!important;font-size:11px!important;margin-right:3px!important;background:rgba(44,38,27,.8)}
+  body.fullmap #objective{font-size:12px}
+  body.fullmap #touchbar{display:flex}
+  body.fullmap #globebtn,body.fullmap #basebtn{display:none}
+  @media (max-width:760px){body.fullmap #top h1{display:none}body.fullmap #objective{order:0;width:auto;flex:1 1 100%}}
+  body.fullmap #camhelp{display:none}
+  #squadbar{position:absolute;left:6px;top:64px;display:none;flex-direction:column;gap:4px;line-height:1;z-index:2}
+  body.fullmap #squadbar{display:flex}
+  #squadbar .sq{width:58px;height:44px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:rgba(29,25,18,.85);border:1px solid var(--edge);position:relative}
+  #squadbar .sq.sel{border-color:var(--accent);background:rgba(70,56,28,.92)}
+  #squadbar .sq.dead{opacity:.35}
+  #squadbar .sq .hpb{width:50px;height:4px;background:#4a2a20}#squadbar .sq .hpb i{display:block;height:4px;background:#7cc46a}
+  #squadbar .sq .apd{position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%}
+  #squadbar .sq .nm{font:9px monospace;color:var(--ink)}
+  #logline{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);display:none;font:12px Georgia;color:var(--ink);background:rgba(15,13,10,.75);padding:3px 10px;border:1px solid var(--edge);max-width:80%;text-align:center;line-height:1.3;pointer-events:none;transition:opacity .5s}
+  body.fullmap #logline{display:block}
+  #tip{position:absolute;display:none;z-index:4;background:#e8dcbc;color:#2a2116;font:12px Georgia;padding:4px 8px;border:1px solid #7a6a48;max-width:240px;line-height:1.3;pointer-events:none;box-shadow:0 2px 8px #000}
+  #tip b{display:block}
   #touchbar{position:absolute;left:6px;bottom:6px;display:none;gap:6px;line-height:1}
   #touchbar button{width:44px;height:44px;padding:0;text-align:center;font:bold 18px monospace;background:rgba(29,25,18,.85);border:1px solid var(--edge);color:var(--ink)}
   #touchbar button.wide{width:auto;padding:0 12px;font-size:13px;background:rgba(59,42,26,.92);border-color:var(--accent)}
@@ -113,7 +137,7 @@
 <div id="app">
   <div id="top"><h1>HARROW&nbsp;1917</h1><span id="objective"></span><span><button id="globebtn" onclick="showView('globe')" style="padding:3px 8px;font:12px monospace;margin-right:4px">GLOBE (G)</button><button id="basebtn" onclick="showView('base')" style="padding:3px 8px;font:12px monospace;margin-right:10px">BASE (B)</button><button id="musicbtn" onclick="toggleMusic()" style="padding:3px 8px;font:12px monospace;margin-right:6px">♪ MUSIC OFF (M)</button><button id="sfxbtn" onclick="toggleSfx()" style="padding:3px 8px;font:12px monospace;margin-right:10px">SFX ON (N)</button><span id="turninfo"></span></span></div>
   <div id="main">
-    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="ring"></div><div id="touchbar"><button onclick="touchKey('q')" title="Rotate">⟲</button><button onclick="touchKey('e')" title="Rotate">⟳</button><button onclick="touchZoom(0.8)">+</button><button onclick="touchZoom(1.25)">−</button><button id="tbmain" class="wide" onclick="touchMain()">END TURN</button></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
+    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="ring"></div><div id="squadbar"></div><div id="logline"></div><div id="tip"></div><div id="touchbar"><button onclick="touchKey('q')" title="Rotate">⟲</button><button onclick="touchKey('e')" title="Rotate">⟳</button><button onclick="touchZoom(0.8)">+</button><button onclick="touchZoom(1.25)">−</button><button id="tbmain" class="wide" onclick="touchMain()">END TURN</button></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
     <div id="side"><div id="stratside" style="display:none;flex-direction:column;gap:6px"></div><div id="tacside" style="display:flex;flex-direction:column;gap:6px">
       <div class="box"><h3>Section</h3><div id="squad"></div></div>
       <div class="box"><h3 id="selname">Orders</h3><div id="loadout"></div><div id="acts"></div></div>
@@ -1130,7 +1154,7 @@ function say(u,cat,force){
 function toggleSfx(){SFX_ON=!SFX_ON;const b=$('sfxbtn');if(b)b.textContent=SFX_ON?'SFX ON (N)':'SFX OFF (N)';if(SFX_ON)sfx('select');}
 
 // ---------------- UI ----------------
-function log(msg,cls){const d=document.createElement('div');d.textContent=`T${turn||1}: ${msg}`;if(cls)d.className=cls;$('log').prepend(d);}
+function log(msg,cls){if(typeof showLogline==='function')showLogline(msg,cls);const d=document.createElement('div');d.textContent=`T${turn||1}: ${msg}`;if(cls)d.className=cls;$('log').prepend(d);}
 let bannerTimer;
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.style.opacity=0,1100*SPEED);}
 function hpPips(u){let s='';for(let i=0;i<u.maxHp;i++)s+=`<i class="${i<u.hp?'':'x'}"></i>`;return `<span class="hp">${s}</span>`;}
@@ -1260,7 +1284,8 @@ const wx=x=>x-W/2+0.5,wz=y=>y-H/2+0.5;
 const tileTop=(x,y)=>map[y][x]==='T'?-0.55:0;
 function resize(){
   const narrow=window.innerWidth<=760&&window.innerHeight>window.innerWidth;
-  if(narrow){VW=window.innerWidth-12;VH=Math.round(Math.min(window.innerHeight*0.6,VW*1.3));}
+  if(document.body.classList.contains('fullmap')){VW=window.innerWidth;VH=window.innerHeight;}
+  else if(narrow){VW=window.innerWidth-12;VH=Math.round(Math.min(window.innerHeight*0.6,VW*1.3));}
   else{const sd=$('side'),sw=sd?sd.offsetWidth:330,th=$('top')?$('top').offsetHeight:40;VW=Math.max(300,window.innerWidth-sw-30);VH=Math.max(240,window.innerHeight-th-26);}
   LW=Math.floor(VW/PX);LH=Math.floor(VH/PX);VW=LW*PX;VH=LH*PX;
   renderer.setSize(VW,VH,false);cv.style.width=VW+'px';cv.style.height=VH+'px';
@@ -1675,25 +1700,46 @@ function tileFromEvent(e){
 const CICON={soldier:'c_soldier',scout:'c_scout',medic:'c_medic',engineer:'c_engineer',sniper:'c_sniper'};
 let ringKey='';
 function updateRing(){
-  const el=$('ring');if(!el)return;const u=sel;
+  const el=$('ring');if(!el)return;const u=sel;if(VIEW!=='tactical')$('tip').style.display='none';
   const show=VIEW==='tactical'&&u&&u.alive&&u.team==='squad'&&u.ap>0&&phase==='player'&&!busy&&!over&&$('overlay').style.display==='none'&&u.mesh;
   if(!show){if(el.style.display!=='none'){el.style.display='none';ringKey='';}return;}
   const key=[u.id,u.ap,mode,u.ammo,u.charges,targetsFor(u).length].join('|');
   if(key!==ringKey){ringKey=key;
-    const b=(act,ic,title,on)=>`<button class="${on?'on':''}" ${canDo(act)?'':'disabled'} title="${title}" onclick="event.stopPropagation();order('${act}')">${icon(ic,24)}</button>`;
+    const b=(act,ic,title,on,desc='')=>`<button class="${on?'on':''}" ${canDo(act)?'':'disabled'} data-tip="${esc(title)}" data-desc="${esc(desc)}" onclick="event.stopPropagation();order('${act}')">${icon(ic,24)}</button>`;
     const rank=(u.name.split(' ')[0]||'').toUpperCase();
-    el.innerHTML=`<div class="badge" title="${u.label}">${icon(CICON[u.type]||'c_soldier',24)}<span><b>${u.label.toUpperCase()}</b>${rank} · ${u.ap===2?'MOVE':'ATTACK'}</span></div>`+
-      (u.ammo<=0?b('reload','reload','Reload (empty)',false):b('shoot',WICON[u.weapon]||'rifle','Fire '+WEAPONS[u.weapon].name,mode==='shoot'))+
-      b('overwatch','eye','Overwatch',false)+b('hunker','shield','Hunker down',false)+b('reload','reload','Reload',false)+
-      b('ability',AICON[u.ability]||'cross',ABILITIES[u.ability].name+(u.charges?' ×'+u.charges:''),mode===u.ability);
+    el.innerHTML=`<div class="badge" data-tip="${esc(u.name)}" data-desc="${esc(`${u.label} · HP ${u.hp}/${u.maxHp} · aim ${u.aim} · move ${u.mob}${u.armor?' · armour '+u.armor:''}`)}">${icon(CICON[u.type]||'c_soldier',24)}<span><b>${u.label.toUpperCase()}</b>${rank} · ${u.ap===2?'MOVE':'ATTACK'}</span></div>`+
+      (u.ammo<=0?b('reload','reload','Reload (empty)',false,MAGDESC[u.weapon]):b('shoot',WICON[u.weapon]||'rifle','Fire '+WEAPONS[u.weapon].name,mode==='shoot',`${WEAPONS[u.weapon].dmg[0]}–${WEAPONS[u.weapon].dmg[1]} dmg · range ${WEAPONS[u.weapon].range} · ${u.ammo}/${u.maxAmmo} rds. Or just tap an enemy.`))+
+      b('overwatch','eye','Overwatch',false,'Shoot the first enemy that moves in view (−15 aim)')+b('hunker','shield','Hunker down',false,'Doubles cover, halves heat-ray burns')+b('reload','reload','Reload',false,`${u.ammo}/${u.maxAmmo} · ${MAGDESC[u.weapon]}`)+
+      b('ability',AICON[u.ability]||'cross',ABILITIES[u.ability].name+(u.charges?' ×'+u.charges:''),mode===u.ability,ABILITIES[u.ability].desc);
     el.style.display='flex';}
   const [x,y]=proj(headPos(u)),hw=el.offsetWidth/2+2;el.style.left=Math.max(hw,Math.min(VW-hw,x))+'px';el.style.top=Math.max(48,y-14)+'px';
 }
+let sqKey='';
+function updateSquadbar(){
+  const el=$('squadbar');if(!el||VIEW!=='tactical')return;
+  const sq=units.filter(u=>u.team==='squad'),key=sq.map(u=>[u.id,u.hp,u.ap,u.alive,u===sel,u.ammo].join(',')).join('|')+phase;
+  if(key===sqKey)return;sqKey=key;
+  el.innerHTML=sq.map(u=>`<button class="sq ${u===sel?'sel':''} ${u.alive?'':'dead'}" data-id="${u.id}" data-tip="${esc(u.name)}" data-desc="${esc(`${u.label} · HP ${u.hp}/${u.maxHp} · ${WEAPONS[u.weapon].name} ${u.ammo}/${u.maxAmmo}${u.overwatch?' · overwatch':''}${u.hunker?' · hunkered':''}`)}">
+    ${icon(CICON[u.type]||'c_soldier',20)}<span class="nm">${esc(u.name.split(' ').pop().slice(0,8).toUpperCase())}</span><span class="hpb"><i style="width:${Math.round(u.hp/u.maxHp*100)}%"></i></span>
+    <span class="apd" style="background:${!u.alive||phase!=='player'?'transparent':u.ap===2?'#7fb2e8':u.ap===1?'#ff7a5a':'#555'}"></span></button>`).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#squadbar .sq');if(!b)return;const u=units.find(v=>v.id==b.dataset.id);
+  if(u&&u.alive&&phase==='player'&&!busy){sel=u;mode='move';rangeCache=null;focusOn(u.x,u.y);sfx('select');say(u,'sel');updateUI();}});
+let tipT=0;
+function showTip(t){const el=$('tip');if(!t||!t.dataset.tip){el.style.display='none';return;}
+  el.innerHTML=`<b>${t.dataset.tip}</b>${t.dataset.desc||''}`;el.style.display='block';
+  const w=$('wrap').getBoundingClientRect(),r=t.getBoundingClientRect();let x=r.left-w.left+r.width/2-el.offsetWidth/2,y=r.top-w.top-el.offsetHeight-6;
+  if(y<4)y=r.bottom-w.top+6;x=Math.max(4,Math.min(w.width-el.offsetWidth-4,x));if(t.closest('#squadbar')){x=r.right-w.left+6;y=r.top-w.top;}
+  el.style.left=x+'px';el.style.top=y+'px';clearTimeout(tipT);if(TOUCH)tipT=setTimeout(()=>el.style.display='none',1800);}
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t&&t.closest('#wrap'))showTip(t);else if(!TOUCH)$('tip').style.display='none';});
+document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t&&t.closest('#wrap'))showTip(t);},{passive:true});
+let logT=0;
+function showLogline(msg,cls){const el=$('logline');if(!el)return;el.textContent=msg;el.style.color=cls==='bad'?'#e88a6a':cls==='good'?'#9fd18b':cls==='hit'?'#e9c57a':'';el.style.opacity=1;clearTimeout(logT);logT=setTimeout(()=>el.style.opacity=0,3500);}
 let lastT=performance.now();
 function frame(now){
   const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
   if(VIEW!=='tactical'){stratFrame(now,dt);updateRing();}
-  else if(map&&tiles){updateRing();updateCam(dt);updateFog();updateUnits(now,dt);updateOverlays(now);updateEffects(now);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawHud(now);}
+  else if(map&&tiles){updateRing();updateSquadbar();updateCam(dt);updateFog();updateUnits(now,dt);updateOverlays(now);updateEffects(now);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawHud(now);}
   requestAnimationFrame(frame);
 }
 
@@ -2167,7 +2213,7 @@ function themeFor(m){return ['desert','snow','alpine'].includes(m.setting)?m.set
 function playTheme(k){const v=THEME[k];if(v===undefined)return;if(VARIANT!==v)setVariant(v);if(Music.on&&Music.ac)musicStart();}
 function showView(v){
   if(v!=='tactical'&&inMission){banner('IN THE FIELD');return;}
-  VIEW=v;$('tacside').style.display=v==='tactical'?'flex':'none';$('stratside').style.display=v==='tactical'?'none':'flex';
+  VIEW=v;document.body.classList.toggle('fullmap',v==='tactical');$('tacside').style.display=v==='tactical'?'flex':'none';$('stratside').style.display=v==='tactical'?'none':'flex';
   $('camhelp').textContent=v==='globe'?'drag to spin · wheel zoom · click a pin · Space advances time · B base':v==='base'?'click a room · drag to pan · wheel zoom · G globe':'drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size';
   if(v==='globe'){playTheme('globe');$('objective').textContent='War map';$('turninfo').textContent=dateStr(CAMP.day);}
   if(v==='base'){timeRun=false;playTheme('base');updateBaseFigures();$('objective').textContent='Ferme Haute HQ';$('turninfo').textContent=dateStr(CAMP.day);}
@@ -2352,7 +2398,7 @@ cv.addEventListener('touchend',e=>{e.preventDefault();
 function touchKey(k){document.dispatchEvent(new KeyboardEvent('keydown',{key:k}));}
 function touchZoom(f){zoomBy(f);}
 function touchMain(){if(VIEW==='globe')toggleTime();else if(VIEW==='base')showView('globe');else endPlayerTurn();updateTouchbar();}
-function updateTouchbar(){const b=$('tbmain');if(!b)return;b.textContent=VIEW==='globe'?(timeRun?'❚❚ PAUSE':'▶ TIME'):VIEW==='base'?'WAR MAP':'END TURN';
+function updateTouchbar(){const tp=$('top'),sb=$('squadbar');if(tp&&sb)sb.style.top=(document.body.classList.contains('fullmap')?tp.offsetHeight+8:8)+'px';const b=$('tbmain');if(!b)return;b.textContent=VIEW==='globe'?(timeRun?'❚❚ PAUSE':'▶ TIME'):VIEW==='base'?'WAR MAP':'END TURN';
   for(const x of document.querySelectorAll('#touchbar button:not(.wide)'))x.style.display=(VIEW==='tactical'||x.textContent==='+'||x.textContent==='−')?'':'none';}
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 cv.addEventListener('wheel',e=>{e.preventDefault();if(VIEW!=='tactical'){stratWheel(e.deltaY);return;}userZoom=camZoomGoal=Math.max(3.5,Math.min(14,userZoom*(e.deltaY>0?1.12:0.89)));},{passive:false});
