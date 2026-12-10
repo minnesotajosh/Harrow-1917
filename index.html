@@ -116,6 +116,11 @@
   #overlay .slot b{font:11px monospace}#overlay .slot small{font:10px monospace;color:#d9a94a}
   #overlay .loot{display:flex;gap:16px;justify-content:center;font:bold 22px monospace;margin:8px 0}
   #overlay .loot small{display:block;font:11px Georgia;color:#5a4a33;text-align:center}
+  #stratui .tt{display:inline-block;color:#111;font:bold 10px monospace;padding:0 4px;margin-left:6px;border-radius:2px;vertical-align:middle}
+  #stratui .chip.elite{box-shadow:0 0 10px rgba(208,112,232,.6);animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 2px rgba(208,112,232,.2)}}
+  .extc{color:#ff6a5a;margin-left:6px}
+  #overlay .threat{font:bold 13px monospace;letter-spacing:1px;margin:2px 0}
   #overlay .unlock{display:flex;align-items:center;justify-content:center;gap:8px;font:15px monospace;color:#3a7a2a;margin:6px 0}
   #overlay .xrow{display:flex;align-items:center;gap:8px;font-size:14px;margin:3px 0}
   #overlay button{-webkit-touch-callout:none;user-select:none}
@@ -327,14 +332,15 @@ function newGame(){
   const setK=CUR&&CUR.setting||'flanders';applySetting(setK);
   map=(MAPS[setK]||MAP_SRC).map(r=>r.padEnd(W,'.').slice(0,W).split(''));
   const TT=CUR&&CUR.tut?TUTS[CUR.tut-1]:null;
-  OBJ=CUR&&CUR.type==='defend'?{type:'defend',turns:TT?TT.turns:8,waves:TT&&TT.waves?TT.waves.map(w=>({...w})):[{turn:2,list:['hollowed','hollowed','lantern']},{turn:4,list:['hollowed','hollowed','hollowed']},{turn:6,list:['walker','hollowed']}]}:CUR&&CUR.type==='capture'?{type:'capture',hold:0,need:2}:{type:'assault'};
+  OBJ=CUR&&CUR.type==='defend'?{type:'defend',turns:TT?TT.turns:CUR.turns||8,waves:TT&&TT.waves?TT.waves.map(w=>({...w})):threatWaves(CUR)}:CUR&&CUR.type==='capture'?{type:'capture',hold:0,need:2}:{type:'assault'};
   units=[];pods=[];
   flares=[];
   deployList().forEach(s=>units.push(mk(s.type,s.x,s.y,s.extra)));
-  const PODS=TT?genPods(OBJ.type,TT.pods):CUR&&!CUR.first?genPods(OBJ.type):ENEMY_PODS;
+  const PODS=TT?genPods(OBJ.type,TT.pods):CUR&&!CUR.first?genPods(OBJ.type,threatPods(CUR)):ENEMY_PODS;
   PODS.forEach((p,i)=>{const pod={id:i,active:false,alerted:false,members:[]};
     p.forEach(m=>{const u=mk(m[0],m[1],m[2],{pod});pod.members.push(u);units.push(u);});pods.push(pod);});
   if(TT&&TT.tut===1)for(const u of units)if(u.team==='harrow'){u.aim-=20;u.maxHp=u.hp=Math.max(2,u.hp-1);}
+  if(CUR&&CUR.threat>=5)for(const u of units)if(u.team==='harrow'){u.aim+=10;u.maxHp=u.hp=u.hp+(CUR.ext?2:1);}
   turn=1;phase='player';sel=units[0];mode='move';explored=grid(false);busy=false;floaters=[];
   stats={shots:0,hits:0,kills:0,lost:0};hover=null;rangeCache=null;
   $('log').innerHTML='';
@@ -1988,18 +1994,50 @@ function deployList(){
 function buyUpgrade(cls){const S=CAMP.cls[cls];if(!S.on||S.up>=4)return;const c=UP_COST[S.up];if(!canAfford(c))return;pay(c);S.up++;
   addLog(`${CLASSES[cls].name}: ${CLASS_UP[cls][S.up-1].name} researched.`);sfx('reload');saveCamp();buildBaseScene();renderStrat();}
 function unlockClass(cls){const S=CAMP.cls[cls],c=UNLOCK[cls];if(S.on||!c||!canAfford(c))return;pay(c);S.on=true;addLog(`${CLASSES[cls].name}s can now be deployed.`);sfx('mark');saveCamp();buildBaseScene();renderStrat();}
+// ---- threat levels, elite missions, extinction (design guesses: tune freely) ----
+const ELITE_EVERY=15,EXT_DAY=90;
+const THREAT=[null,{name:'Low',css:'#9fc27a'},{name:'Moderate',css:'#e8c85a'},{name:'High',css:'#e8914e'},{name:'Severe',css:'#e8584e'},{name:'Elite',css:'#d070e8'},{name:'Extinction',css:'#ff3030'}];
+// what each front tends to ask of you (weights for assault/defend/capture)
+const REGION_OBJ={flanders:[3,2,3],picardy:[2,3,1],champagne:[3,2,2],lorraine:[1,4,1],isonzo:[3,1,2],galicia:[2,1,4],dardanelles:[2,3,1],mesopotamia:[2,1,4],britain:[1,4,1],america:[1,3,1]};
+function pickW(w){let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(x>w[i]){x-=w[i];i++;}return i;}
+function threatFor(R){return Math.max(1,Math.min(4,1+Math.floor(CAMP.day/25)+(CAMP.regions[R.id]>=3?1:0)+(CAMP.regions[R.id]>=5?1:0)));}
 function spawnMission(){
-  const w=REGIONS.map(r=>1+CAMP.regions[r.id]*2+(r.landing?3:0)),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,i=0;while(x>w[i]){x-=w[i];i++;}
-  const R=REGIONS[i],type=['assault','defend','capture'][rnd(3)];
-  const m={id:CAMP.mid++,type,setting:REGION_SET[R.id],region:R.id,place:R.places[rnd(R.places.length)],lat:R.lat+(Math.random()-0.5)*1.6,lon:R.lon+(Math.random()-0.5)*2.2,expires:CAMP.day+ri(6,10),reward:{supplies:ri(40,70),salvage:ri(2,4)}};
+  const i=pickW(REGIONS.map(r=>1+CAMP.regions[r.id]*2+(r.landing?3:0))),R=REGIONS[i],type=['assault','defend','capture'][pickW(REGION_OBJ[R.id]||[1,1,1])],th=threatFor(R);
+  const m={id:CAMP.mid++,type,threat:th,setting:REGION_SET[R.id],region:R.id,place:R.places[rnd(R.places.length)],lat:R.lat+(Math.random()-0.5)*1.6,lon:R.lon+(Math.random()-0.5)*2.2,expires:CAMP.day+ri(6,10),reward:{supplies:25+th*15+ri(0,15),salvage:1+th+ri(0,2)}};
   CAMP.missions.push(m);return m;
 }
-function missionName(m){return `${MTYPES[m.type].verb} ${m.place}`;}
+function spawnElite(){
+  const L=REGIONS.slice().sort((a,b)=>CAMP.regions[b.id]-CAMP.regions[a.id]),R=L[rnd(3)],type=['assault','capture','defend'][rnd(3)];
+  const m={id:CAMP.mid++,type,threat:5,elite:true,setting:REGION_SET[R.id],region:R.id,place:R.places[rnd(R.places.length)],lat:R.lat+(Math.random()-0.5)*1.2,lon:R.lon+(Math.random()-0.5)*1.6,expires:CAMP.day+5,reward:{supplies:150,salvage:15}};
+  CAMP.missions.push(m);return m;
+}
+function spawnExtinction(){
+  const m={id:CAMP.mid++,type:'defend',threat:6,ext:true,setting:'flanders',region:'flanders',place:'the Harrow Maw, Saint-Aubert',lat:50.8,lon:3.2,expires:1e9,turns:12,reward:{supplies:0,salvage:0}};
+  CAMP.missions.push(m);return m;
+}
+// enemy pods by threat: [list, yMin, yMax]
+function threatPods(m){const t=m.threat||2,k=m.type,H='hollowed',L='lantern',Wk='walker';
+  if(t<=1)return [[[H,H,L],7,11],[[H,H],2,6]];
+  if(t===2)return [[[H,H,L],7,11],[[H,H,L],2,6]].concat(k!=='defend'?[[[Wk,H],0,4]]:[]);
+  if(t===3)return [[[H,H,L],7,11],[[H,H,L],2,6],[[Wk,H,H],0,4]];
+  if(t===4||m.ext)return [[[H,H,L,L],7,11],[[Wk,H,H],2,6],[[Wk,H,L],0,4]];
+  return [[[Wk,H,L],7,11],[[Wk,H,H,L],2,6],[[Wk,Wk,H],0,4]];}
+function threatWaves(m){const t=m.threat||2,H='hollowed',L='lantern',Wk='walker';
+  if(m.ext)return [{turn:2,list:[H,H,L,H]},{turn:4,list:[Wk,H,H]},{turn:6,list:[H,H,L,L,H]},{turn:8,list:[Wk,Wk,H]},{turn:10,list:[Wk,H,H,L,H]}];
+  if(t<=1)return [{turn:2,list:[H,H]},{turn:4,list:[H,L]},{turn:6,list:[H,H]}];
+  if(t===2)return [{turn:2,list:[H,H,L]},{turn:4,list:[H,H,H]},{turn:6,list:[Wk,H]}];
+  if(t===3)return [{turn:2,list:[H,H,L]},{turn:4,list:[Wk,H,H]},{turn:6,list:[Wk,H,L]}];
+  return [{turn:2,list:[H,H,L,H]},{turn:4,list:[Wk,H,H]},{turn:6,list:[Wk,Wk,H]}];}
+function threatTag(m){return m.tut?`TRAINING ${m.tut}/3`:m.ext?'EXTINCTION':m.elite?'ELITE':'T'+(m.threat||2);}
+function threatCss(m){return m.tut?'#9fc27a':THREAT[m.threat||2].css;}
+function missionName(m){return m.ext?'Survive the extinction assault at '+m.place:`${MTYPES[m.type].verb} ${m.place}`;}
 function advanceDay(){
   const C=CAMP,ev=[];C.day++;C.supplies+=2;
   const t0=dateOf(C.day-1),t1=dateOf(C.day);
   if(t1.m!==t0.m){const calm=REGIONS.filter(r=>C.regions[r.id]<3).length,g=30+calm*5;C.supplies+=g;ev.push(`Monthly allotment: +${g} supplies.`);}
-  for(const m of C.missions.slice())if(C.day>=m.expires){C.missions.splice(C.missions.indexOf(m),1);const R=REGIONS.find(r=>r.id===m.region);C.regions[m.region]=Math.min(5,C.regions[m.region]+2);ev.push(`No one answered at ${m.place}. Dread in ${R.name} rises.`);globeDirty=true;}
+  for(const m of C.missions.slice())if(C.day>=m.expires){C.missions.splice(C.missions.indexOf(m),1);const R=REGIONS.find(r=>r.id===m.region);C.regions[m.region]=Math.min(5,C.regions[m.region]+(m.elite?3:2));if(m.elite){for(const r of REGIONS)C.regions[r.id]=Math.min(5,C.regions[r.id]+(r.landing?1:0));}ev.push(m.elite?`The elite Harrow force at ${m.place} went unchallenged. Dread spreads across the fronts.`:`No one answered at ${m.place}. Dread in ${R.name} rises.`);globeDirty=true;}
+  if(C.day>=EXT_DAY&&!C.missions.some(m=>m.ext)&&!C.extDone){C.missions=C.missions.filter(m=>!m.elite);spawnExtinction();ev.push('EXTINCTION-LEVEL THREAT: the Harrow Maw opens at Saint-Aubert. Everything we have, now.');}
+  else if(C.day%ELITE_EVERY===0&&C.day<EXT_DAY){const m=spawnElite();ev.push(`ELITE THREAT: a Harrow host gathers at ${m.place}. 5 days to strike.`);}
   if(C.day>=C.nextMission||!C.missions.length&&C.day>=C.nextMission-2){const m=spawnMission();C.nextMission=C.day+ri(4,7);ev.push(`New contact: ${MTYPES[m.type].name} at ${m.place}.`);}
   if(C.day%9===0){const L=REGIONS.filter(r=>r.landing),r=L[rnd(L.length)];if(C.regions[r.id]<5){C.regions[r.id]++;globeDirty=true;}}
   ev.forEach(addLog);
@@ -2007,14 +2045,15 @@ function advanceDay(){
   saveCamp();return ev;
 }
 let timeRun=false,timeAcc=0;
-function toggleTime(force){timeRun=force!==undefined?force:!timeRun;if(CAMP.over||CAMP.tut<4){timeRun=false;if(CAMP.tut<4)banner('FINISH TRAINING FIRST');}renderStrat();if(typeof updateTouchbar==='function')updateTouchbar();}
+function toggleTime(force){timeRun=force!==undefined?force:!timeRun;if(timeRun&&CAMP.missions.some(m=>m.ext)){timeRun=false;banner('THE MAW AWAITS');}if(CAMP.over||CAMP.tut<4){timeRun=false;if(CAMP.tut<4)banner('FINISH TRAINING FIRST');}renderStrat();if(typeof updateTouchbar==='function')updateTouchbar();}
 function tickTime(dt){
   if(!timeRun)return;timeAcc+=dt;if(timeAcc<0.22)return;timeAcc=0;
   const ev=advanceDay();
-  if(ev.length){timeRun=false;sfx('mark');banner(ev.includes('LOST')?'THE WAR IS LOST':'DISPATCH');if(ev.includes('LOST'))campaignLost();if(typeof updateTouchbar==='function')updateTouchbar();}
+  if(ev.length){timeRun=false;sfx('mark');banner(ev.includes('LOST')?'THE WAR IS LOST':ev.some(e=>e.startsWith('EXTINCTION'))?'EXTINCTION THREAT':ev.some(e=>e.startsWith('ELITE'))?'ELITE THREAT':'DISPATCH');if(ev.includes('LOST'))campaignLost();if(typeof updateTouchbar==='function')updateTouchbar();}
   globeDirty=globeDirty||ev.length>0;renderStrat();
 }
-function campaignLost(){showOverlay(`<div class="stamp">COUNCIL DISSOLVED</div><h2>The Harrow light spreads</h2><p>Four regions have fallen to dread.</p><button onclick="hideOverlay();newCampaign()">New campaign</button>`);}
+function campaignWon(){CAMP.over=true;saveCamp();playTheme('victory');showOverlay(`<div class="stamp">ARMISTICE</div><h2>The Maw is closed</h2><p>The Harrow host broke against Saint-Aubert. ${CAMP.won} missions won, ${CAMP.lost} lost, ${CAMP.day} days.</p><button onclick="hideOverlay();newCampaign()">New campaign</button>`,'sheet');}
+function campaignLost(why){showOverlay(`<div class="stamp">COUNCIL DISSOLVED</div><h2>The Harrow light spreads</h2><p>${why||'Four regions have fallen to dread.'}</p><button onclick="hideOverlay();newCampaign()">New campaign</button>`);}
 
 // ================= GLOBE VIEW =================
 const gscene=new THREE.Scene();gscene.background=new THREE.Color(0x07090b);
@@ -2087,7 +2126,7 @@ function renderGlobe(now,dt){
   const camDir=gcam.position.clone().normalize(),boxes=[];
   const label=(v,txt,col,force)=>{const wv=v.clone().applyMatrix4(globe.matrixWorld);if(wv.clone().normalize().dot(camDir)<0.25)return;const [x,y]=projLow(wv,gcam);const w=txt.length*4;
     const b=[x-w/2-1,y-4,w+2,7];if(!force&&boxes.some(o=>b[0]<o[0]+o[2]&&o[0]<b[0]+b[2]&&b[1]<o[1]+o[3]&&o[1]<b[1]+b[3]))return;boxes.push(b);ptext(c,txt,x,y-3,col);};
-  for(const m of CAMP.missions)label(llv(m.lat,m.lon,GR+0.62),(m.tut?`TRAINING ${m.tut}/3`:`${MTYPES[m.type].name} ${m.expires-CAMP.day}D`).toUpperCase(),MTYPES[m.type].css,true);
+  for(const m of CAMP.missions)label(llv(m.lat,m.lon,GR+0.62),(m.tut?`TRAINING ${m.tut}/3`:m.ext?'EXTINCTION':`${MTYPES[m.type].name} ${threatTag(m)} ${m.expires-CAMP.day}D`).toUpperCase(),m.elite||m.ext?threatCss(m):MTYPES[m.type].css,true);
   {const hv=llv(HQ.lat,HQ.lon,GR).applyMatrix4(globe.matrixWorld);if(hv.clone().normalize().dot(camDir)>0.25){const [x,y]=projLow(hv,gcam);ptext(c,'HQ',x,y+4,'#e8c85a');}}
   if(gHover&&gHover.region)label(llv(gHover.region.lat,gHover.region.lon,GR+0.2),`${gHover.region.name} · DREAD ${CAMP.regions[gHover.region.id]}`.toUpperCase(),'#efe6c8',true);
   if(gDist<13)for(const r of REGIONS)label(llv(r.lat,r.lon,GR+0.12),r.name.toUpperCase(),'#cfc7b0');
@@ -2254,15 +2293,15 @@ function showView(v){
   if(v==='base'){timeRun=false;playTheme('base');updateBaseFigures();}
   renderStrat();updateChrome();hideCoach();if(v!=='tactical')afterTutCoach(v);setTimeout(()=>{resize();updateChrome();},0);
 }
-function topInfo(){const C=CAMP;$('objective').innerHTML=`<span data-tip="Supplies" data-desc="Earned from missions and a monthly allotment. Spent on class upgrades.">⛁ ${C.supplies}</span> &nbsp; <span data-tip="Harrow salvage" data-desc="Brass and specimens from Harrow dead. Needed for higher upgrades.">◆ ${C.salvage}</span>`;$('turninfo').textContent=dateStr(C.day);}
+function topInfo(){const C=CAMP;$('objective').innerHTML=`<span data-tip="Supplies" data-desc="Earned from missions and a monthly allotment. Spent on class upgrades.">⛁ ${C.supplies}</span> &nbsp; <span data-tip="Harrow salvage" data-desc="Brass and specimens from Harrow dead. Needed for higher upgrades.">◆ ${C.salvage}</span>`;$('turninfo').innerHTML=dateStr(C.day)+(C.tut>=4&&!C.extDone?` <span class="extc" data-tip="Extinction threat" data-desc="In ${Math.max(0,EXT_DAY-C.day)} days the Harrow make their final push. Survive it to win the war. An elite mission appears every ${ELITE_EVERY} days.">☠${Math.max(0,EXT_DAY-C.day)}d</span>`:'');}
 function renderStrat(){
   if(!CAMP)return;const el=$('stratui');if(!el)return;
   if(VIEW==='tactical'){el.innerHTML='';el.className='';return;}
   topInfo();const C=CAMP;
   if(VIEW==='globe'){
     el.className='globe';
-    el.innerHTML=C.missions.length?C.missions.map(m=>{const T=MTYPES[m.type],R=REGIONS.find(r=>r.id===m.region);
-      return `<button class="chip" style="border-color:${T.css}" onclick="openBriefing(${m.id})" data-tip="${esc(missionName(m))}" data-desc="${esc(`${R.name} · ${T.desc} · ${m.expires-C.day} days left · reward ${m.reward.supplies} supplies, ${m.reward.salvage} salvage`)}">${icon(T.icon,20)}<span><b style="color:${T.css}">${T.name.toUpperCase()}</b><br>${esc(m.place)}${m.tut?` · training ${m.tut}/3`:` · ${m.expires-C.day}d`}</span></button>`;}).join('')
+    el.innerHTML=C.missions.length?C.missions.slice().sort((a,b)=>(b.threat||0)-(a.threat||0)).map(m=>{const T=MTYPES[m.type],R=REGIONS.find(r=>r.id===m.region);
+      return `<button class="chip${m.elite||m.ext?' elite':''}" style="border-color:${m.elite||m.ext?threatCss(m):T.css}" onclick="openBriefing(${m.id})" data-tip="${esc(missionName(m))}" data-desc="${esc(`${R.name} · threat ${m.tut?'training':THREAT[m.threat||2].name} · ${T.desc} · ${m.expires-C.day} days left · reward ${m.reward.supplies} supplies, ${m.reward.salvage} salvage`)}">${icon(T.icon,20)}<span><b style="color:${T.css}">${T.name.toUpperCase()}</b><b class="tt" style="background:${threatCss(m)}">${threatTag(m)}</b><br>${esc(m.place)}${m.tut||m.ext?'':` · ${m.expires-C.day}d`}</span></button>`;}).join('')
       :`<div class="chip dim">No contacts. Tap ▶ to let time pass.</div>`;
   }else{
     el.className='base';
@@ -2288,7 +2327,7 @@ function renderBriefing(){const m=BRIEF,T=MTYPES[m.type],R=REGIONS.find(r=>r.id=
   const slots=BRIEF_SEL.map((k,i)=>{const c=CLASSES[k],S=CAMP.cls[k],st=classStats(k,PEOPLE[0]);
     return `<button class="slot" onclick="cycleSlot(${i})" data-tip="${c.name} · LV ${S.lvl}" data-desc="${esc(`${c.desc} HP ${st.maxHp} · aim ${st.aim} · move ${st.mob} · ${WEAPONS[st.weapon].name} · ${ABILITIES[st.ability].name}. Tap to change class.`)}">${icon(CICON[k],40)}<b>${c.name.toUpperCase()}</b><small>LV ${S.lvl}</small></button>`;}).join('');
   showOverlay(`<div class="stamp">${T.name.toUpperCase()} · ${SETTINGS[m.setting||'flanders'].name.toUpperCase()}</div><h2>${esc(m.place)}</h2>
-    <p class="small">${R.name} · ${T.desc} · ${m.tut?'training':m.expires-CAMP.day+' days left'} · reward ⛁${m.reward.supplies} ◆${m.reward.salvage}</p>
+    <p class="threat" style="color:${threatCss(m)}">THREAT: ${m.tut?'TRAINING':THREAT[m.threat||2].name.toUpperCase()}${m.elite?' · fail to act and dread spreads everywhere':''}${m.ext?' · survive 12 turns. Lose and the war is lost.':''}</p><p class="small">${R.name} · ${m.ext?'Survive 12 turns of Harrow waves.':T.desc} · ${m.tut?'training':m.ext?'no retreat':m.expires-CAMP.day+' days left'}${m.ext?'':` · reward ⛁${m.reward.supplies} ◆${m.reward.salvage}`}</p>
     <div class="slots" style="grid-template-columns:repeat(${BRIEF_SEL.length},1fr)">${slots}</div><p class="small" style="text-align:center">${m.tut?`Training ${m.tut} of 3. Win to unlock the ${CLASSES[TUTS[m.tut-1].unlock].name}.`:'Tap a slot to change class. Hold for details.'}</p>
     <div style="display:flex;gap:8px"><button onclick="deploy()" style="flex:1">DEPLOY</button><button onclick="hideOverlay();playTheme('globe')" style="background:#6b5a3a">BACK</button></div>`);
 }
@@ -2309,13 +2348,15 @@ function debrief(win){
   if(m.tut){if(win){const T=TUTS[m.tut-1];C.cls[T.unlock].on=true;C.tut=m.tut+1;tutMsg=`<p class="unlock">${icon(CICON[T.unlock],36)} <b>${CLASSES[T.unlock].name.toUpperCase()} UNLOCKED</b></p>`;
       if(C.tut<=3)C.missions.push(tutMission(C.tut));else{C.tut=4;C.missions.push({id:C.mid++,type:'assault',setting:'flanders',region:'flanders',place:'Saint-Aubert Ridge',lat:50.75,lon:3.0,expires:C.day+12,reward:{supplies:60,salvage:3},first:true});C.nextMission=C.day+4;tutMsg+='<p class="small">Training complete. The real war starts now.</p>';}}
     else{C.missions.push(m);tutMsg='<p class="small">Try the training again from the war map.</p>';}}
+  if(m.ext){C.extDone=win;C.over=true;}
+  if(m.elite&&win)for(const r of REGIONS)C.regions[r.id]=Math.max(0,C.regions[r.id]-1);
   hideCoach();coachStep=null;
   addLog(`${win?'Victory':'Defeat'} at ${m.place}.`);inMission=false;CUR=null;DEPLOY=null;globeDirty=true;saveCamp();
   playTheme(win?'victory':'harrow');
   showOverlay(`<div class="stamp">${win?'VICTORY':'DEFEAT'}</div><h2>${esc(m.place)}</h2>
     <p class="small">Dread in ${R.name} ${win?'falls':'rises'}.${kia.length?` Fallen: ${kia.join(', ')}.`:''}</p>
     <div class="loot"><span>⛁ +${sup}<small>supplies</small></span><span>◆ +${salv}<small>salvage</small></span></div>${tutMsg}${rows}
-    <div style="display:flex;gap:8px;margin-top:10px"><button style="flex:1" onclick="hideOverlay();buildBaseScene();showView('base')">UPGRADES</button><button style="flex:1" onclick="hideOverlay();buildBaseScene();showView('globe')">WAR MAP</button></div>`);
+    <div style="display:flex;gap:8px;margin-top:10px">${m.ext?`<button style="flex:1" onclick="hideOverlay();${win?'campaignWon()':"campaignLost('The Maw held. The Harrow pour through Flanders.')"}">CONTINUE</button></div>`:`<button style="flex:1" onclick="hideOverlay();buildBaseScene();showView('base')">UPGRADES</button><button style="flex:1" onclick="hideOverlay();buildBaseScene();showView('globe')">WAR MAP</button></div>`}`);
 }
 // ---- tap-and-hold tooltips (hover on desktop) ----
 let tipT=0,holdT=0,held=false;
