@@ -91,8 +91,62 @@
   body.fullmap #logline{display:block}
   #tip{position:absolute;display:none;z-index:4;background:#e8dcbc;color:#2a2116;font:12px Georgia;padding:4px 8px;border:1px solid #7a6a48;max-width:240px;line-height:1.3;pointer-events:none;box-shadow:0 2px 8px #000}
   #tip b{display:block}
+  #tip{position:fixed!important;z-index:20!important}
+  #stratui{position:absolute;z-index:2;display:none;line-height:1.2}
+  #stratui.globe{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;left:8px;right:8px;bottom:62px}
+  #stratui.base{display:flex;flex-direction:column;gap:6px;right:8px;top:56px;bottom:62px;width:min(360px,calc(100vw - 16px));overflow-y:auto;-webkit-overflow-scrolling:touch}
+  @media (orientation:portrait) and (max-width:760px){#stratui.base{left:8px;right:8px;width:auto;top:auto;max-height:58%}}
+  #stratui .chip{display:flex;align-items:center;gap:6px;background:rgba(29,25,18,.9);border:1px solid var(--edge);padding:6px 10px;font:12px Georgia;color:var(--ink);min-height:44px}
+  #stratui .chip.dim{color:var(--dim)}
+  #stratui .bhead{font:11px monospace;color:var(--dim);letter-spacing:1px;text-align:center;background:rgba(15,13,10,.7);padding:3px}
+  .ccard{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(29,25,18,.92);border:1px solid var(--edge);padding:6px}
+  .ccard.off{opacity:.75}
+  .ccard .cid{display:flex;align-items:center;gap:6px;font:11px monospace;color:var(--ink);min-width:118px}
+  .ccard .cid b{color:var(--accent)}
+  .xpb{display:block;width:70px;height:4px;background:#3a332a;margin-top:3px}.xpb i{display:block;height:4px;background:#5f9cff}
+  .ccard .ups{display:flex;gap:4px}
+  .ccard .up{width:46px;height:46px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2a241a;border:1px solid var(--edge)}
+  .ccard .up small{font:9px monospace;color:var(--accent);line-height:1.1;text-align:center}
+  .ccard .up.own{border-color:#8fe07a;background:#24301c}
+  .ccard .up.next{border-color:var(--accent)}
+  .ccard .up.lock{opacity:.35}
+  .ccard .buy{font:12px monospace;padding:8px 10px;border-color:var(--accent)}
+  #overlay .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
+  #overlay .slot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;background:#3b2a1a;color:#e9dfc3;text-align:center;margin:0}
+  #overlay .slot b{font:11px monospace}#overlay .slot small{font:10px monospace;color:#d9a94a}
+  #overlay .loot{display:flex;gap:16px;justify-content:center;font:bold 22px monospace;margin:8px 0}
+  #overlay .loot small{display:block;font:11px Georgia;color:#5a4a33;text-align:center}
+  #overlay .unlock{display:flex;align-items:center;justify-content:center;gap:8px;font:15px monospace;color:#3a7a2a;margin:6px 0}
+  #overlay .xrow{display:flex;align-items:center;gap:8px;font-size:14px;margin:3px 0}
+  #overlay button{-webkit-touch-callout:none;user-select:none}
+  button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  body.fullmap #musicbtn,body.fullmap #sfxbtn,body.fullmap #globebtn,body.fullmap #basebtn{display:none}
+  body.fullmap #top h1{display:none}
+  #gearbtn{width:40px;height:36px;padding:0;text-align:center;font-size:20px!important;margin-left:6px}
+  body:not(.v-tactical) #squadbar,body:not(.v-tactical) #touchbar,body:not(.v-tactical) #ring{display:none!important}
+  #fab{position:absolute;right:10px;bottom:12px;z-index:3;min-width:96px;height:56px;display:flex;align-items:center;justify-content:center;gap:6px;font:bold 14px monospace;background:#6b4a1e;border:2px solid var(--accent);color:#fff3d6;box-shadow:0 3px 10px #000;border-radius:28px;padding:0 18px}
+  body.v-globe #fab{bottom:80px}
+  #tabs{position:absolute;left:0;right:0;bottom:0;height:64px;display:none;z-index:3;background:rgba(15,13,10,.95);border-top:1px solid var(--edge)}
+  body.v-globe #tabs,body.v-base #tabs{display:flex}
+  #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;background:transparent;border:none;color:var(--dim);text-align:center}
+  #tabs button span{font:11px monospace;letter-spacing:1px;margin-top:2px}
+  #tabs button.on{color:var(--accent);background:rgba(70,56,28,.5)}
+  body.v-globe #stratui.globe{bottom:150px}
+  body.v-base #stratui.base{bottom:74px}
+  body:not(.v-tactical) #logline{display:none!important}
+  body.v-tactical #coach{top:auto;bottom:84px}
+  body.coaching #logline{display:none!important}
+  #gearbtn{position:absolute;right:8px;top:6px}
+  body.fullmap #top{padding-right:56px}
+  #coach{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:min(420px,92vw);display:none;z-index:6;background:#e8dcbc;color:#2a2116;border:2px solid #8a2a1a;box-shadow:0 4px 16px #000;padding:10px 12px;font:15px Georgia;line-height:1.35}
+  #coach button{display:block;margin:8px auto 0;padding:8px 22px;background:#3b2a1a;color:#e9dfc3;text-align:center}
+  #coach small{display:block;text-align:right;color:#8a6a48;font-size:11px;margin-top:4px}
+  #overlay .doc.sheet,#overlay .doc{border-radius:6px}
+  @media (max-width:760px){#overlay{align-items:flex-end!important}#overlay .doc{width:100%;max-width:100%!important;margin:0!important;border-radius:14px 14px 0 0;max-height:88vh;overflow-y:auto}}
+  .setgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .setgrid button{margin:0!important;text-align:center!important;font-size:14px!important;min-height:48px}
   #touchbar{position:absolute;left:6px;bottom:6px;display:none;gap:6px;line-height:1}
-  #touchbar button{width:44px;height:44px;padding:0;text-align:center;font:bold 18px monospace;background:rgba(29,25,18,.85);border:1px solid var(--edge);color:var(--ink)}
+  #touchbar button{width:40px;height:40px;padding:0;text-align:center;font:bold 18px monospace;background:rgba(29,25,18,.85);border:1px solid var(--edge);color:var(--ink)}
   #touchbar button.wide{width:auto;padding:0 12px;font-size:13px;background:rgba(59,42,26,.92);border-color:var(--accent)}
   body.touch #touchbar{display:flex}
   body.touch #camhelp{display:none}
@@ -135,9 +189,9 @@
 </head>
 <body>
 <div id="app">
-  <div id="top"><h1>HARROW&nbsp;1917</h1><span id="objective"></span><span><button id="globebtn" onclick="showView('globe')" style="padding:3px 8px;font:12px monospace;margin-right:4px">GLOBE (G)</button><button id="basebtn" onclick="showView('base')" style="padding:3px 8px;font:12px monospace;margin-right:10px">BASE (B)</button><button id="musicbtn" onclick="toggleMusic()" style="padding:3px 8px;font:12px monospace;margin-right:6px">♪ MUSIC OFF (M)</button><button id="sfxbtn" onclick="toggleSfx()" style="padding:3px 8px;font:12px monospace;margin-right:10px">SFX ON (N)</button><span id="turninfo"></span></span></div>
+  <div id="top"><h1>HARROW&nbsp;1917</h1><span id="objective"></span><span><button id="globebtn" onclick="showView('globe')" style="padding:3px 8px;font:12px monospace;margin-right:4px">GLOBE (G)</button><button id="basebtn" onclick="showView('base')" style="padding:3px 8px;font:12px monospace;margin-right:10px">BASE (B)</button><button id="musicbtn" onclick="toggleMusic()" style="padding:3px 8px;font:12px monospace;margin-right:6px">♪ MUSIC OFF (M)</button><button id="sfxbtn" onclick="toggleSfx()" style="padding:3px 8px;font:12px monospace;margin-right:10px">SFX ON (N)</button><span id="turninfo"></span><button id="gearbtn" onclick="openSettings()" data-tip="Settings" data-desc="Music, sound, pixel size, retreat or new campaign.">⚙</button></span></div>
   <div id="main">
-    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="ring"></div><div id="squadbar"></div><div id="logline"></div><div id="tip"></div><div id="touchbar"><button onclick="touchKey('q')" title="Rotate">⟲</button><button onclick="touchKey('e')" title="Rotate">⟳</button><button onclick="touchZoom(0.8)">+</button><button onclick="touchZoom(1.25)">−</button><button id="tbmain" class="wide" onclick="touchMain()">END TURN</button></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
+    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="coach"></div><button id="fab" onclick="fabTap()"></button><div id="tabs"><button id="tabmap" onclick="showView('globe')" data-tip="War map" data-desc="Contacts, dread and time.">🌐<span>MAP</span></button><button id="tabup" onclick="showView('base')" data-tip="Upgrades" data-desc="Unlock and upgrade classes with loot.">⬆<span>UPGRADES</span></button></div><div id="ring"></div><div id="stratui"></div><div id="squadbar"></div><div id="logline"></div><div id="tip"></div><div id="touchbar"><button onclick="touchKey('q')" title="Rotate">⟲</button><button onclick="touchKey('e')" title="Rotate">⟳</button><button onclick="touchZoom(0.8)">+</button><button onclick="touchZoom(1.25)">−</button></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
     <div id="side"><div id="stratside" style="display:none;flex-direction:column;gap:6px"></div><div id="tacside" style="display:flex;flex-direction:column;gap:6px">
       <div class="box"><h3>Section</h3><div id="squad"></div></div>
       <div class="box"><h3 id="selname">Orders</h3><div id="loadout"></div><div id="acts"></div></div>
@@ -272,13 +326,15 @@ function newGame(){
   if(typeof fx!=='undefined'){for(const f of fx)scene.remove(f.obj);fx=[];}
   const setK=CUR&&CUR.setting||'flanders';applySetting(setK);
   map=(MAPS[setK]||MAP_SRC).map(r=>r.padEnd(W,'.').slice(0,W).split(''));
-  OBJ=CUR&&CUR.type==='defend'?{type:'defend',turns:8,waves:[{turn:2,list:['hollowed','hollowed','lantern']},{turn:4,list:['hollowed','hollowed','hollowed']},{turn:6,list:['walker','hollowed']}]}:CUR&&CUR.type==='capture'?{type:'capture',hold:0,need:2}:{type:'assault'};
+  const TT=CUR&&CUR.tut?TUTS[CUR.tut-1]:null;
+  OBJ=CUR&&CUR.type==='defend'?{type:'defend',turns:TT?TT.turns:8,waves:TT&&TT.waves?TT.waves.map(w=>({...w})):[{turn:2,list:['hollowed','hollowed','lantern']},{turn:4,list:['hollowed','hollowed','hollowed']},{turn:6,list:['walker','hollowed']}]}:CUR&&CUR.type==='capture'?{type:'capture',hold:0,need:2}:{type:'assault'};
   units=[];pods=[];
   flares=[];
   deployList().forEach(s=>units.push(mk(s.type,s.x,s.y,s.extra)));
-  const PODS=CUR&&!CUR.first?genPods(OBJ.type):ENEMY_PODS;
+  const PODS=TT?genPods(OBJ.type,TT.pods):CUR&&!CUR.first?genPods(OBJ.type):ENEMY_PODS;
   PODS.forEach((p,i)=>{const pod={id:i,active:false,alerted:false,members:[]};
     p.forEach(m=>{const u=mk(m[0],m[1],m[2],{pod});pod.members.push(u);units.push(u);});pods.push(pod);});
+  if(TT&&TT.tut===1)for(const u of units)if(u.team==='harrow'){u.aim-=20;u.maxHp=u.hp=Math.max(2,u.hp-1);}
   turn=1;phase='player';sel=units[0];mode='move';explored=grid(false);busy=false;floaters=[];
   stats={shots:0,hits:0,kills:0,lost:0};hover=null;rangeCache=null;
   $('log').innerHTML='';
@@ -416,7 +472,7 @@ async function fire(sh,tg,opts={}){
   if(!sh.alive||!tg.alive||sh.ammo<=0)return;
   const w=WEAPONS[sh.weapon],info=hitInfo(sh,tg,sh.x,sh.y,opts);
   if(camShow(sh)||camShow(tg)){camOnPair(sh,tg);await sleep(450);}
-  sh.ammo--;if(sh.team==='squad')stats.shots++;
+  sh.ammo--;if(sh.team==='squad'){stats.shots++;tutEvent('fire');}
   const hit=rnd(100)<info.chance;
   fxTracer(sh,tg,hit,sh.team==='squad'?0xffe7a0:(sh.type==='walker'?0xff6a2a:0xffa64a));sfx(sh.weapon);
   await sleep(260);
@@ -596,14 +652,14 @@ function startPlayerTurn(first){
   mode='move';
   if(!sel||!sel.alive)sel=squadAlive()[0];
   if(sel)focusOn(sel.x,sel.y);
-  banner(first?'OPERATION BEGINS':'YOUR TURN');if(!first)sfx('turn');
+  banner(first?'OPERATION BEGINS':'YOUR TURN');if(typeof updateChrome==='function')updateChrome();if(!first)sfx('turn');
   updateUI();
   busy=true;
   checkActivations().then(()=>{busy=false;if(sel&&sel.alive)focusOn(sel.x,sel.y);updateUI();});
 }
 async function endPlayerTurn(){
   if(busy||phase!=='player'||over)return;
-  busy=true;phase='enemy';mode='move';updateUI();
+  busy=true;phase='enemy';mode='move';updateUI();tutEvent('endturn');
   await objectiveEndOfPlayerTurn();if(checkEnd())return;
   banner('HARROW ACTIVITY');sfx('enemyturn');await sleep(700);
   await enemyTurn();
@@ -680,7 +736,7 @@ function order(act){
   const u=sel;
   if(act==='shoot'){if(u.ammo<=0){order('reload');return;}setMode(mode==='shoot'?'move':'shoot');return;}
   if(act==='ability'){if(u.ability==='triage'){doAction(()=>triage(u));return;}const m=u.ability;setMode(mode===m?'move':m);return;}
-  if(act==='overwatch')doAction(async()=>{u.ap=0;u.overwatch=true;addFloat(u,'OVERWATCH','#ffd36b');sfx('overwatch');log(`${who(u)} is on overwatch.`);});
+  if(act==='overwatch')doAction(async()=>{tutEvent('overwatch');u.ap=0;u.overwatch=true;addFloat(u,'OVERWATCH','#ffd36b');sfx('overwatch');log(`${who(u)} is on overwatch.`);});
   if(act==='hunker')doAction(async()=>{u.ap=0;u.hunker=true;addFloat(u,'HUNKERED','#9fc3ff');sfx('hunker');log(`${who(u)} hunkers down.`);});
   if(act==='reload')doAction(async()=>{u.ap=0;u.ammo=u.maxAmmo;addFloat(u,'RELOADED','#ccc');sfx('reload');await sleep(200);});
 }
@@ -708,7 +764,7 @@ cv.addEventListener('click',e=>{
   if(busy||phase!=='player'||over)return;
   const {x,y}=tileFromEvent(e);if(!inB(x,y))return;
   const u=unitAt(x,y);
-  if(u&&u.team==='squad'&&mode!=='dress'){sel=u;mode='move';rangeCache=null;sfx('select');say(u,'sel');updateUI();return;}
+  if(u&&u.team==='squad'&&mode!=='dress'){sel=u;mode='move';rangeCache=null;sfx('select');say(u,'sel');tutEvent('select');updateUI();return;}
   if(!sel||!sel.alive||sel.ap<=0)return;
   if(mode==='dress'){if(u&&u.team==='squad'&&cheb(sel,u)<=1&&u.hp<u.maxHp){const m=sel;doAction(()=>dress(m,u));}else setMode('move');return;}
   if(mode==='flare'){if(dist(sel.x,sel.y,x,y)<=10){const m=sel;doAction(()=>fireFlare(m,x,y));}else setMode('move');return;}
@@ -725,7 +781,7 @@ cv.addEventListener('click',e=>{
   const r=getRange();if(!r||r.d[y][x]===Infinity||!canEnd(sel,x,y)||(x===sel.x&&y===sel.y)||u)return;
   if(TOUCH&&(!hover||hover.x!==x||hover.y!==y)){hover={x,y};updateInfo();addFloat(sel,'TAP AGAIN TO MOVE','#9fc3ff');return;}
   const path=pathTo(r,x,y),m=sel;
-  say(m,'move',true);doAction(async()=>{m.ap=1;m.hunker=false;await moveUnit(m,path);});
+  say(m,'move',true);doAction(async()=>{m.ap=1;m.hunker=false;await moveUnit(m,path);tutEvent('move');});
 });
 document.addEventListener('keydown',e=>{
   if($('overlay').style.display!=='none')return;
@@ -1221,7 +1277,7 @@ function gameOver(win){
   if(CUR){setTimeout(()=>debrief(win),900*SPEED);return;}
   showOverlay(`<div class="stamp">${win?'OBJECTIVE TAKEN':'SECTION LOST'}</div><h2>${win?'Saint-Aubert Ridge is ours':'The ridge holds'}</h2><button onclick="hideOverlay();newGame();musicStart()">Fight again</button>`);
 }
-function showOverlay(html){const o=$('overlay');o.innerHTML=`<div class="doc">${html}</div>`;o.style.display='flex';}
+function showOverlay(html,cls=''){const o=$('overlay');o.innerHTML=`<div class="doc ${cls}">${html}</div>`;o.style.display='flex';hideCoach&&$('coach')&&0;}
 function hideOverlay(){$('overlay').style.display='none';}
 function briefing(){
   showOverlay(`<div class="stamp">MOST SECRET · FLANDERS, SPRING 1917</div>
@@ -1706,7 +1762,7 @@ function updateRing(){
   const key=[u.id,u.ap,mode,u.ammo,u.charges,targetsFor(u).length].join('|');
   if(key!==ringKey){ringKey=key;
     const b=(act,ic,title,on,desc='')=>`<button class="${on?'on':''}" ${canDo(act)?'':'disabled'} data-tip="${esc(title)}" data-desc="${esc(desc)}" onclick="event.stopPropagation();order('${act}')">${icon(ic,24)}</button>`;
-    const rank=(u.name.split(' ')[0]||'').toUpperCase();
+    const rank='LV '+(u.lvl||1);
     el.innerHTML=`<div class="badge" data-tip="${esc(u.name)}" data-desc="${esc(`${u.label} · HP ${u.hp}/${u.maxHp} · aim ${u.aim} · move ${u.mob}${u.armor?' · armour '+u.armor:''}`)}">${icon(CICON[u.type]||'c_soldier',24)}<span><b>${u.label.toUpperCase()}</b>${rank} · ${u.ap===2?'MOVE':'ATTACK'}</span></div>`+
       (u.ammo<=0?b('reload','reload','Reload (empty)',false,MAGDESC[u.weapon]):b('shoot',WICON[u.weapon]||'rifle','Fire '+WEAPONS[u.weapon].name,mode==='shoot',`${WEAPONS[u.weapon].dmg[0]}–${WEAPONS[u.weapon].dmg[1]} dmg · range ${WEAPONS[u.weapon].range} · ${u.ammo}/${u.maxAmmo} rds. Or just tap an enemy.`))+
       b('overwatch','eye','Overwatch',false,'Shoot the first enemy that moves in view (−15 aim)')+b('hunker','shield','Hunker down',false,'Doubles cover, halves heat-ray burns')+b('reload','reload','Reload',false,`${u.ammo}/${u.maxAmmo} · ${MAGDESC[u.weapon]}`)+
@@ -1724,15 +1780,7 @@ function updateSquadbar(){
     <span class="apd" style="background:${!u.alive||phase!=='player'?'transparent':u.ap===2?'#7fb2e8':u.ap===1?'#ff7a5a':'#555'}"></span></button>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#squadbar .sq');if(!b)return;const u=units.find(v=>v.id==b.dataset.id);
-  if(u&&u.alive&&phase==='player'&&!busy){sel=u;mode='move';rangeCache=null;focusOn(u.x,u.y);sfx('select');say(u,'sel');updateUI();}});
-let tipT=0;
-function showTip(t){const el=$('tip');if(!t||!t.dataset.tip){el.style.display='none';return;}
-  el.innerHTML=`<b>${t.dataset.tip}</b>${t.dataset.desc||''}`;el.style.display='block';
-  const w=$('wrap').getBoundingClientRect(),r=t.getBoundingClientRect();let x=r.left-w.left+r.width/2-el.offsetWidth/2,y=r.top-w.top-el.offsetHeight-6;
-  if(y<4)y=r.bottom-w.top+6;x=Math.max(4,Math.min(w.width-el.offsetWidth-4,x));if(t.closest('#squadbar')){x=r.right-w.left+6;y=r.top-w.top;}
-  el.style.left=x+'px';el.style.top=y+'px';clearTimeout(tipT);if(TOUCH)tipT=setTimeout(()=>el.style.display='none',1800);}
-document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t&&t.closest('#wrap'))showTip(t);else if(!TOUCH)$('tip').style.display='none';});
-document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(t&&t.closest('#wrap'))showTip(t);},{passive:true});
+  if(u&&u.alive&&phase==='player'&&!busy){sel=u;mode='move';rangeCache=null;focusOn(u.x,u.y);sfx('select');say(u,'sel');tutEvent('select');updateUI();}});
 let logT=0;
 function showLogline(msg,cls){const el=$('logline');if(!el)return;el.textContent=msg;el.style.color=cls==='bad'?'#e88a6a':cls==='good'?'#9fd18b':cls==='hit'?'#e9c57a':'';el.style.opacity=1;clearTimeout(logT);logT=setTimeout(()=>el.style.opacity=0,3500);}
 let lastT=performance.now();
@@ -1842,11 +1890,12 @@ const SETTINGS={
 const REGION_SET={flanders:'flanders',picardy:'village',champagne:'village',lorraine:'flanders',isonzo:'alpine',galicia:'snow',dardanelles:'desert',mesopotamia:'desert',britain:'village',america:'village'};
 let SET=SETTINGS.flanders,OBJ={type:'assault'};
 function applySetting(k){SET=SETTINGS[k]||SETTINGS.flanders;scene.background=new THREE.Color(SET.bg);sun.color.set(SET.sun);const h=scene.children.find(o=>o.isHemisphereLight);if(h)h.color.set(SET.sky);}
-function genPods(kind){
+function genPods(kind,spec){
   const P=[],taken=(x,y)=>P.some(p=>p.some(q=>q[1]===x&&q[2]===y));
   const free=(x,y)=>inB(x,y)&&TILES[map[y][x]].pass&&map[y][x]!=='T'&&!taken(x,y);
-  const pod=(list,y0,y1)=>{let c=null;for(let k=0;k<300&&!c;k++){const x=rnd(W),y=y0+rnd(y1-y0+1);if(free(x,y))c=[x,y];}if(!c)return;
+  const pod=(list,y0,y1,x0=0,x1=W-1)=>{let c=null;for(let k=0;k<300&&!c;k++){const x=x0+rnd(x1-x0+1),y=y0+rnd(y1-y0+1);if(free(x,y))c=[x,y];}if(!c)return;
     const out=[];for(const t of list){for(let k=0;k<80;k++){const x=c[0]+rnd(7)-3,y=Math.max(0,Math.min(13,c[1]+rnd(5)-2));if(free(x,y)&&!out.some(q=>q[1]===x&&q[2]===y)){out.push([t,x,y]);break;}}}P.push(out);};
+  if(spec){for(const [l,a,b,c,d] of spec)pod(l,a,b,c,d);return P;}
   pod(['hollowed','hollowed','lantern'],7,11);pod(['hollowed','hollowed','lantern'],2,6);
   if(kind!=='defend')pod(['walker','hollowed','hollowed'],0,4);
   return P;
@@ -1874,10 +1923,7 @@ function objectiveText(seen){
   return `${CUR?'Assault: '+CUR.place:'Assault: Saint-Aubert Ridge'} — hostiles in sight: ${seen}`;
 }
 
-// ================= CAMPAIGN STATE =================
-const RANKS={GB:['Pte.','L/Cpl.','Cpl.','Sgt.'],FR:['Sol.','Cpl.','Sgt.','Adj.'],DE:['Sch.','Gefr.','Uffz.','Fw.']};
-const RANKNAME=['Private','Lance Corporal','Corporal','Sergeant'];
-const XP_RANK=[0,2,5,9];
+// ================= CAMPAIGN STATE (v3: 4 class slots per mission, class XP, loot buys class upgrades) =================
 const REGIONS=[
   {id:'flanders',name:'Flanders',lat:50.9,lon:3.1,dread0:3,landing:true,places:['Saint-Aubert Ridge','Zonnebeke','Messines','Polygon Wood']},
   {id:'picardy',name:'Picardy',lat:49.8,lon:2.9,dread0:1,places:['Albert','Péronne','Villers-Bretonneux']},
@@ -1892,130 +1938,83 @@ const REGIONS=[
 ];
 const HQ={name:'Ferme Haute (HQ)',lat:50.25,lon:1.9};
 const MTYPES={
-  assault:{name:'Assault',color:0xd04a30,css:'#e8714e',verb:'Clear the Harrow from',desc:'Push into Harrow-held ground and destroy every Harrow unit there.'},
-  defend: {name:'Defend', color:0x4a80d0,css:'#7fb2e8',verb:'Hold the line at',desc:'A Harrow column is moving on an Allied position. Stop it.'},
-  capture:{name:'Capture',color:0xd0b040,css:'#e8c85a',verb:'Seize the spire at',desc:'Take a signal spire intact so the laboratory can study it.'},
+  assault:{name:'Assault',color:0xd04a30,css:'#e8714e',icon:'burst',verb:'Clear the Harrow from',desc:'Destroy every Harrow unit.'},
+  defend: {name:'Defend', color:0x4a80d0,css:'#7fb2e8',icon:'shield',verb:'Hold the line at',desc:'Survive 8 turns of Harrow waves.'},
+  capture:{name:'Capture',color:0xd0b040,css:'#e8c85a',icon:'cross',verb:'Seize the spire at',desc:'End 2 turns in a row with a soldier next to the spire.'},
 };
-const RESEARCH=[
-  {id:'autopsy',tier:1,name:'Hollowed Autopsy',days:6,need:{hollowed:1},desc:'What is left under the brass mask. Every soldier gets +5 aim.'},
-  {id:'brass',tier:1,name:'Harrow Brass',days:5,need:{brass:4},desc:'The alloy of their shells and masks. Workshop can forge Brass Breastplates (+2 HP).'},
-  {id:'optics',tier:1,name:'Lantern Optics',days:7,need:{lantern:1},desc:'The Lantern eye ground into lenses. +1.5 sight for every soldier, and the Sniper class can be trained.'},
-  {id:'ash',tier:2,name:'Ash-Rifle Mechanism',days:9,req:['autopsy','brass'],need:{brass:6},desc:'Workshop can build Ash-carbines (4–6 dmg, 4 cells).'},
-  {id:'plate',tier:2,name:'Walker Plating',days:10,req:['brass'],need:{walker:1},desc:'Workshop can build Walker-plate Cuirasses (+1 HP, +1 armour).'},
-  {id:'ray',tier:3,name:'Heat-Ray Harness',days:14,req:['ash','plate'],need:{walker:1,brass:10},desc:'Workshop can build the Heat Lance (6–8 dmg, 2 charges). Soldiers and Snipers can carry it.'},
-  {id:'signal',tier:3,name:'The Signal',days:16,req:['ash','plate','optics'],need:{lantern:2,hollowed:2},desc:'Where the spires send their call. Story hook for the next act (not built yet).'},
-];
-const GEAR={
-  breast:{name:'Brass breastplate',slot:'armour',req:'brass',cost:{supplies:20,brass:3},days:3,hp:2,desc:'+2 HP'},
-  cuirass:{name:'Walker-plate cuirass',slot:'armour',req:'plate',cost:{supplies:30,brass:6},days:5,hp:1,armor:1,desc:'+1 HP, +1 armour'},
-  ashcarbine:{name:'Ash-carbine',slot:'weapon',req:'ash',cost:{supplies:30,brass:5},days:4,weapon:'ashcarbine',desc:'4–6 dmg, 4 cells'},
-  heatlance:{name:'Heat lance',slot:'weapon',req:'ray',cost:{supplies:50,brass:10},days:7,weapon:'heatlance',desc:'6–8 dmg, 2 charges'},
+const CLASS_UP={
+  soldier:[{name:'Lewis gun',desc:'Swap the rifle for a Lewis gun: 4–6 dmg, 3 bursts.',weapon:'lewis',icon:'lewis'},{name:'Brass plate',desc:'+2 HP.',hp:2,icon:'shield'},{name:'Trench fighter',desc:'+10 aim at 5 tiles or closer.',close:10,icon:'cross'},{name:'Heat lance',desc:'Harrow heat lance: 6–8 dmg, 2 charges.',weapon:'heatlance',icon:'burst'}],
+  scout:[{name:'Light foot',desc:'+2 movement.',mob:2,icon:'eye'},{name:'Fieldcraft',desc:'+15 evasion.',defense:15,icon:'shield'},{name:'Lantern optics',desc:'+2 sight, +10 aim.',vision:2,aim:10,icon:'eye'},{name:'Ash-carbine',desc:'4–6 dmg, 4 cells.',weapon:'ashcarbine',icon:'rifle'}],
+  medic:[{name:'Morphine',desc:'Healing restores 2 more HP.',heal:2,icon:'medkit'},{name:'Extra dressings',desc:'+2 healing charges.',charges:2,icon:'medkit'},{name:'Stretcher legs',desc:'+1 movement.',mob:1,icon:'eye'},{name:'Brass plate',desc:'+2 HP.',hp:2,icon:'shield'}],
+  engineer:[{name:'Trench gun',desc:'Pump shotgun: 4–7 dmg up close.',weapon:'trenchgun',icon:'revolver'},{name:'Bombing school',desc:'+2 Mills bombs.',charges:2,icon:'grenade'},{name:'Armour cutter',desc:'+1 damage on every hit.',dmg:1,icon:'burst'},{name:'Walker plate',desc:'+1 armour.',armor:1,icon:'shield'}],
+  sniper:[{name:'Deadeye',desc:'+15 crit chance.',crit:15,icon:'cross'},{name:'Camouflage',desc:'+10 evasion.',defense:10,icon:'shield'},{name:'Lantern optics',desc:'+2 sight, +5 aim.',vision:2,aim:5,icon:'eye'},{name:'Heat lance',desc:'6–8 dmg, 2 charges.',weapon:'heatlance',icon:'burst'}],
 };
-const DRILL=[{name:'Drill I',desc:'+1 HP for every soldier of the class',cost:30,days:4},{name:'Drill II',desc:'+5 aim for every soldier of the class',cost:50,days:6}];
-const DIG={annex:{name:'Laboratory annex',desc:'Research runs 50% faster.',cost:40,days:6},bay:{name:'Workshop bay',desc:'Workshop and training run 50% faster.',cost:40,days:6}};
-const NAMES={GB:[['Alf','Bert','Sid','Wilf','Edie','Maud','Percy','Ivy','Reg','Flo'],['Hobbs','Marsh','Pryce','Tull','Kemble','Ashdown','Rook','Lyle','Fenn','Doyle']],
-  FR:[['Jules','Marcel','Lucien','Gaston','Odette','Émile','Rose','André'],['Morel','Lebrun','Garnier','Roux','Vidal','Perrin','Caron','Fabre']],
-  DE:[['Karl','Otto','Fritz','Greta','Hans','Lotte','Willi','Paul'],['Becker','Vogt','Krämer','Lang','Hahn','Roth','Seidel','Fuchs']]};
+const UP_COST=[{supplies:30,salvage:2},{supplies:45,salvage:5},{supplies:60,salvage:9},{supplies:80,salvage:14}];
+const UNLOCK={scout:{supplies:40,salvage:0},engineer:{supplies:40,salvage:0},sniper:{supplies:60,salvage:5}};
+const XP_NEXT=l=>8+l*6,MAXLVL=10;
+const PEOPLE=[{last:'Whitcombe',nat:'GB'},{last:'Okafor',nat:'GB'},{last:'Delacroix',nat:'FR'},{last:'Brandt',nat:'DE'},{last:'Garrity',nat:'GB'}];
 const START_DATE=Date.UTC(1917,3,2);
 const MONTHS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 function dateOf(day){const d=new Date(START_DATE+day*864e5);return {d:d.getUTCDate(),m:d.getUTCMonth(),y:d.getUTCFullYear()};}
 function dateStr(day){const t=dateOf(day);return `${t.d} ${MONTHS[t.m]} ${t.y}`;}
 function freshCamp(){
-  const C={v:2,day:0,supplies:120,brass:3,spec:{hollowed:0,lantern:0,walker:0},done:[],research:null,build:null,train:null,dig:null,
-    unlocked:['soldier','medic'],drill:{soldier:0,scout:0,medic:0,engineer:0,sniper:0},stock:{},rooms:{annex:false,bay:false},
-    roster:[
-      {rid:1,first:'Ada',last:'Whitcombe',nat:'GB',cls:'soldier',rank:3,xp:9,kills:0,missions:0,wound:0,weapon:'rifle',armour:null,pas:'hardened',act:'rapid'},
-      {rid:2,first:'Tom',last:'Okafor',nat:'GB',cls:'soldier',rank:0,xp:0,kills:0,missions:0,wound:0,weapon:'lewis',armour:null,pas:null,act:null},
-      {rid:3,first:'Henri',last:'Delacroix',nat:'FR',cls:'engineer',rank:1,xp:2,kills:0,missions:0,wound:0,weapon:'carbine',armour:null,pas:'bombschool',act:null},
-      {rid:4,first:'Emil',last:'Brandt',nat:'DE',cls:'sniper',rank:1,xp:2,kills:0,missions:0,wound:0,weapon:'scoped',armour:null,pas:'deadeye',act:null},
-      {rid:5,first:'Nell',last:'Garrity',nat:'GB',cls:'medic',rank:0,xp:0,kills:0,missions:0,wound:0,weapon:'revolver',armour:null,pas:null,act:null},
-    ],nextRid:6,missions:[],nextMission:5,mid:1,regions:{},fallen:[],log:[],won:0,lost:0,over:false};
+  const cl={};for(const k in CLASSES)cl[k]={xp:0,lvl:1,up:0,on:k==='soldier'};
+  const C={v:3,tut:1,day:0,supplies:20,salvage:0,cls:cl,squad:['soldier','soldier','soldier','soldier'],missions:[],nextMission:5,mid:1,regions:{},log:[],won:0,lost:0,over:false};
   REGIONS.forEach(r=>C.regions[r.id]=r.dread0);
-  C.missions.push({id:C.mid++,type:'assault',region:'flanders',place:'Saint-Aubert Ridge',lat:50.75,lon:3.0,expires:12,reward:{supplies:60,brass:2},first:true});
-  C.log.push([0,'Ferme Haute is ours. The wireless reports Harrow activity on Saint-Aubert Ridge.']);
+  C.missions.push(tutMission(1));
+  C.log.push([0,'Ferme Haute is ours. First, training.']);
   return C;
 }
 let CAMP=null,DEPLOY=null,CUR=null,inMission=false,VIEW='globe';
-function loadCamp(){try{const s=localStorage.getItem('harrow1917-camp');if(s){const c=JSON.parse(s);if(c.v===2)return c;}}catch(e){}return freshCamp();}
+function loadCamp(){try{const s=localStorage.getItem('harrow1917-camp');if(s){const c=JSON.parse(s);if(c.v===3)return c;}}catch(e){}return freshCamp();}
 function saveCamp(){try{localStorage.setItem('harrow1917-camp',JSON.stringify(CAMP));}catch(e){}}
 function newCampaign(){CAMP=freshCamp();saveCamp();globeDirty=true;buildBaseScene();renderStrat();banner('NEW CAMPAIGN');}
-function sname(s){return `${RANKS[s.nat][s.rank]} ${s.first} ${s.last}`;}
-function soldierStats(s){
-  const C=CLASSES[s.cls],P=s.pas?PASSIVES[s.pas]:{},A=s.act||C.act[0],G=s.armour?GEAR[s.armour]:{},dr=CAMP.drill[s.cls]||0,done=CAMP.done;
-  const hp=C.hp+(s.rank>=2?1:0)+(s.rank>=3?1:0)+(P.hp||0)+(dr>=1?1:0)+(G.hp||0);
-  const weapon=s.weapon&&C.weapons.includes(s.weapon)?s.weapon:C.weapons[0],w=WEAPONS[weapon];
-  return {name:sname(s),nat:s.nat,rid:s.rid,label:C.name,hp,maxHp:hp,aim:C.aim+s.rank*3+(done.includes('autopsy')?5:0)+(dr>=2?5:0),
-    mob:C.mob+(P.mob||0),vision:C.vision+(P.vision||0)+(done.includes('optics')?1.5:0),defense:(C.defense||0)+(P.defense||0),armor:G.armor||0,
-    weapon,ammo:w.ammo,maxAmmo:w.ammo,ability:A,charges:CHARGES[A]?CHARGES[A]+(P.charges||0):0,healAmt:4+(P.heal||0),closeAim:P.close||0,critBonus:P.crit||0,dmgBonus:P.dmg||0};
+function addLog(t){CAMP.log.push([CAMP.day,t]);if(CAMP.log.length>40)CAMP.log.shift();if(typeof showLogline==='function')showLogline(t);}
+function canAfford(c){return CAMP.supplies>=(c.supplies||0)&&CAMP.salvage>=(c.salvage||0);}
+function pay(c){CAMP.supplies-=c.supplies||0;CAMP.salvage-=c.salvage||0;}
+function costStr(c){return `${c.supplies} supplies${c.salvage?` + ${c.salvage} salvage`:''}`;}
+function classStats(cls,person){
+  const C=CLASSES[cls],S=CAMP.cls[cls],ups=CLASS_UP[cls].slice(0,S.up),sum=k=>ups.reduce((a,u)=>a+(u[k]||0),0);
+  let weapon=C.weapons[0];for(const u of ups)if(u.weapon)weapon=u.weapon;const w=WEAPONS[weapon],A=C.act[0];
+  const hp=C.hp+Math.floor((S.lvl-1)/3)+sum('hp');
+  return {name:person.last,nat:person.nat,cls,lvl:S.lvl,label:C.name,hp,maxHp:hp,aim:C.aim+(S.lvl-1)*2+sum('aim'),mob:C.mob+sum('mob'),vision:C.vision+sum('vision'),
+    defense:(C.defense||0)+sum('defense'),armor:sum('armor'),weapon,ammo:w.ammo,maxAmmo:w.ammo,ability:A,charges:CHARGES[A]?CHARGES[A]+sum('charges'):0,
+    healAmt:4+sum('heal'),closeAim:sum('close'),critBonus:sum('crit'),dmgBonus:sum('dmg')};
 }
 function deployList(){
-  const pick=DEPLOY||CAMP.roster.filter(s=>!s.wound).slice(0,5).map(s=>s.rid);
-  return pick.map(rid=>CAMP.roster.find(s=>s.rid===rid)).filter(Boolean).slice(0,5).map((s,i)=>({type:s.cls,x:SQUAD[i].x,y:SQUAD[i].y,extra:soldierStats(s)}));
+  const sq=(DEPLOY||CAMP.squad).slice(0,4),ppl=PEOPLE.slice().sort(()=>Math.random()-0.5);
+  return sq.map((c,i)=>({type:c,x:SQUAD[i].x,y:SQUAD[i].y,extra:classStats(c,ppl[i])}));
 }
-function addLog(t){CAMP.log.push([CAMP.day,t]);if(CAMP.log.length>40)CAMP.log.shift();}
-function canAfford(c){return CAMP.supplies>=(c.supplies||0)&&CAMP.brass>=(c.brass||0);}
-function pay(c){CAMP.supplies-=c.supplies||0;CAMP.brass-=c.brass||0;}
-function needMet(n){return Object.entries(n).every(([k,v])=>k==='brass'?CAMP.brass>=v:k==='supplies'?CAMP.supplies>=v:(CAMP.spec[k]||0)>=v);}
-function needStr(n){return Object.entries(n).map(([k,v])=>`${v} ${k==='brass'?'brass':k==='supplies'?'supplies':k+(v>1?' specimens':' specimen')}`).join(', ');}
-function payNeed(n){for(const [k,v] of Object.entries(n)){if(k==='brass')CAMP.brass-=v;else if(k==='supplies')CAMP.supplies-=v;else CAMP.spec[k]-=v;}}
-function researchState(r){if(CAMP.done.includes(r.id))return 'done';if(CAMP.research&&CAMP.research.id===r.id)return 'active';if((r.req||[]).some(q=>!CAMP.done.includes(q)))return 'locked';return 'open';}
-function startResearch(id){const r=RESEARCH.find(x=>x.id===id);if(CAMP.research||researchState(r)!=='open'||!needMet(r.need))return;payNeed(r.need);CAMP.research={id,prog:0,days:r.days};addLog(`Laboratory begins: ${r.name}.`);sfx('select');saveCamp();renderStrat();}
-function startBuild(id){const g=GEAR[id];if(CAMP.build||!CAMP.done.includes(g.req)||!canAfford(g.cost))return;pay(g.cost);CAMP.build={id,prog:0,days:g.days};addLog(`Workshop begins: ${g.name}.`);sfx('reload');saveCamp();renderStrat();}
-function startTrain(kind,cls){
-  if(CAMP.train)return;const C=CLASSES[cls];
-  if(kind==='unlock'){const u=C.unlock;if(!u||CAMP.unlocked.includes(cls)||(u.req&&!CAMP.done.includes(u.req))||CAMP.supplies<u.supplies)return;CAMP.supplies-=u.supplies;CAMP.train={kind,cls,prog:0,days:u.days};addLog(`Training course started: ${C.name}.`);}
-  else{const lvl=CAMP.drill[cls];if(lvl>=2||!CAMP.unlocked.includes(cls))return;const d=DRILL[lvl];if(CAMP.supplies<d.cost)return;CAMP.supplies-=d.cost;CAMP.train={kind,cls,prog:0,days:d.days};addLog(`${C.name} ${d.name} started.`);}
-  sfx('select');saveCamp();renderStrat();
-}
-function startDig(kind){if(CAMP.dig||CAMP.rooms[kind]||CAMP.supplies<DIG[kind].cost)return;CAMP.supplies-=DIG[kind].cost;CAMP.dig={kind,prog:0,days:DIG[kind].days};addLog(`Excavation begins: ${DIG[kind].name}.`);sfx('step');saveCamp();renderStrat();}
-function recruit(cls){
-  if(!CAMP.unlocked.includes(cls)||CAMP.supplies<30||CAMP.roster.length>=10)return;CAMP.supplies-=30;
-  const nat=['GB','GB','FR','DE'][rnd(4)],N=NAMES[nat];
-  const s={rid:CAMP.nextRid++,first:N[0][rnd(N[0].length)],last:N[1][rnd(N[1].length)],nat,cls,rank:0,xp:0,kills:0,missions:0,wound:0,weapon:CLASSES[cls].weapons[0],armour:null,pas:null,act:null};
-  CAMP.roster.push(s);addLog(`${sname(s)} joins as a ${CLASSES[cls].name}.`);sfx('select');saveCamp();buildBaseScene();renderStrat();
-}
-function equip(rid,slot,val){
-  const s=CAMP.roster.find(x=>x.rid===rid);if(!s)return;
-  if(slot==='weapon'){const old=s.weapon;if(GEAR[val]&&!(CAMP.stock[val]>0))return;if(GEAR[old])CAMP.stock[old]=(CAMP.stock[old]||0)+1;if(GEAR[val])CAMP.stock[val]--;s.weapon=val;}
-  else{const old=s.armour;if(val&&!(CAMP.stock[val]>0))return;if(old)CAMP.stock[old]=(CAMP.stock[old]||0)+1;if(val)CAMP.stock[val]--;s.armour=val||null;}
-  sfx('reload');saveCamp();renderStrat();
-}
-function pickSkill(rid,kind,val){const s=CAMP.roster.find(x=>x.rid===rid);if(!s)return;if(kind==='pas'&&s.rank>=1&&!s.pas)s.pas=val;if(kind==='act'&&s.rank>=2&&!s.act)s.act=val;sfx('select');saveCamp();renderStrat();}
+function buyUpgrade(cls){const S=CAMP.cls[cls];if(!S.on||S.up>=4)return;const c=UP_COST[S.up];if(!canAfford(c))return;pay(c);S.up++;
+  addLog(`${CLASSES[cls].name}: ${CLASS_UP[cls][S.up-1].name} researched.`);sfx('reload');saveCamp();buildBaseScene();renderStrat();}
+function unlockClass(cls){const S=CAMP.cls[cls],c=UNLOCK[cls];if(S.on||!c||!canAfford(c))return;pay(c);S.on=true;addLog(`${CLASSES[cls].name}s can now be deployed.`);sfx('mark');saveCamp();buildBaseScene();renderStrat();}
 function spawnMission(){
   const w=REGIONS.map(r=>1+CAMP.regions[r.id]*2+(r.landing?3:0)),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,i=0;while(x>w[i]){x-=w[i];i++;}
   const R=REGIONS[i],type=['assault','defend','capture'][rnd(3)];
-  const m={id:CAMP.mid++,type,setting:REGION_SET[R.id],region:R.id,place:R.places[rnd(R.places.length)],lat:R.lat+(Math.random()-0.5)*1.6,lon:R.lon+(Math.random()-0.5)*2.2,expires:CAMP.day+ri(6,10),reward:{supplies:ri(40,70),brass:ri(1,3)}};
+  const m={id:CAMP.mid++,type,setting:REGION_SET[R.id],region:R.id,place:R.places[rnd(R.places.length)],lat:R.lat+(Math.random()-0.5)*1.6,lon:R.lon+(Math.random()-0.5)*2.2,expires:CAMP.day+ri(6,10),reward:{supplies:ri(40,70),salvage:ri(2,4)}};
   CAMP.missions.push(m);return m;
 }
 function missionName(m){return `${MTYPES[m.type].verb} ${m.place}`;}
-// one day passes; returns a list of events that should stop the clock
 function advanceDay(){
-  const C=CAMP,ev=[];C.day++;C.supplies+=3;
+  const C=CAMP,ev=[];C.day++;C.supplies+=2;
   const t0=dateOf(C.day-1),t1=dateOf(C.day);
-  if(t1.m!==t0.m){const calm=REGIONS.filter(r=>C.regions[r.id]<3).length,g=40+calm*6;C.supplies+=g;ev.push(`Monthly allotment from the Allied council: +${g} supplies.`);}
-  if(C.research){C.research.prog+=C.rooms.annex?1.5:1;if(C.research.prog>=C.research.days){const r=RESEARCH.find(x=>x.id===C.research.id);C.done.push(r.id);C.research=null;ev.push(`Research complete: ${r.name}. ${r.desc}`);}}
-  const fast=C.rooms.bay?1.5:1;
-  if(C.build){C.build.prog+=fast;if(C.build.prog>=C.build.days){const g=GEAR[C.build.id];C.stock[C.build.id]=(C.stock[C.build.id]||0)+1;C.build=null;ev.push(`Workshop finished: ${g.name}. Equip it in the barracks.`);}}
-  if(C.train){C.train.prog+=fast;if(C.train.prog>=C.train.days){const t=C.train,n=CLASSES[t.cls].name;if(t.kind==='unlock'){C.unlocked.push(t.cls);ev.push(`${n} training complete. You can now recruit ${n}s.`);}else{C.drill[t.cls]++;ev.push(`${n} ${DRILL[C.drill[t.cls]-1].name} complete.`);}C.train=null;}}
-  if(C.dig){C.dig.prog+=1;if(C.dig.prog>=C.dig.days){C.rooms[C.dig.kind]=true;ev.push(`Excavation finished: ${DIG[C.dig.kind].name}. ${DIG[C.dig.kind].desc}`);C.dig=null;buildBaseScene();}}
-  for(const s of C.roster)if(s.wound>0){s.wound=Math.max(0,s.wound-2);if(!s.wound)ev.push(`${sname(s)} is fit for duty.`);}
+  if(t1.m!==t0.m){const calm=REGIONS.filter(r=>C.regions[r.id]<3).length,g=30+calm*5;C.supplies+=g;ev.push(`Monthly allotment: +${g} supplies.`);}
   for(const m of C.missions.slice())if(C.day>=m.expires){C.missions.splice(C.missions.indexOf(m),1);const R=REGIONS.find(r=>r.id===m.region);C.regions[m.region]=Math.min(5,C.regions[m.region]+2);ev.push(`No one answered at ${m.place}. Dread in ${R.name} rises.`);globeDirty=true;}
-  if(C.day>=C.nextMission){const m=spawnMission();C.nextMission=C.day+ri(4,7);ev.push(`Wireless intercept: Harrow activity at ${m.place} (${MTYPES[m.type].name}).`);}
+  if(C.day>=C.nextMission||!C.missions.length&&C.day>=C.nextMission-2){const m=spawnMission();C.nextMission=C.day+ri(4,7);ev.push(`New contact: ${MTYPES[m.type].name} at ${m.place}.`);}
   if(C.day%9===0){const L=REGIONS.filter(r=>r.landing),r=L[rnd(L.length)];if(C.regions[r.id]<5){C.regions[r.id]++;globeDirty=true;}}
   ev.forEach(addLog);
-  const lost=REGIONS.filter(r=>C.regions[r.id]>=5).length;
-  if(lost>=4&&!C.over){C.over=true;ev.push('LOST');}
+  if(REGIONS.filter(r=>C.regions[r.id]>=5).length>=4&&!C.over){C.over=true;ev.push('LOST');}
   saveCamp();return ev;
 }
 let timeRun=false,timeAcc=0;
-function toggleTime(force){timeRun=force!==undefined?force:!timeRun;if(CAMP.over)timeRun=false;renderStrat();if(typeof updateTouchbar==='function')updateTouchbar();}
+function toggleTime(force){timeRun=force!==undefined?force:!timeRun;if(CAMP.over||CAMP.tut<4){timeRun=false;if(CAMP.tut<4)banner('FINISH TRAINING FIRST');}renderStrat();if(typeof updateTouchbar==='function')updateTouchbar();}
 function tickTime(dt){
   if(!timeRun)return;timeAcc+=dt;if(timeAcc<0.22)return;timeAcc=0;
   const ev=advanceDay();
-  if(ev.length){timeRun=false;sfx('mark');banner(ev.includes('LOST')?'THE WAR IS LOST':'DISPATCH');if(ev.includes('LOST'))campaignLost();}
+  if(ev.length){timeRun=false;sfx('mark');banner(ev.includes('LOST')?'THE WAR IS LOST':'DISPATCH');if(ev.includes('LOST'))campaignLost();if(typeof updateTouchbar==='function')updateTouchbar();}
   globeDirty=globeDirty||ev.length>0;renderStrat();
 }
-function campaignLost(){showOverlay(`<div class="stamp">ALLIED COUNCIL DISSOLVED</div><h2>The Harrow light spreads</h2><p>Four regions have fallen to dread. The council can no longer fund Ferme Haute.</p><button onclick="hideOverlay();newCampaign()">Start a new campaign</button>`);}
+function campaignLost(){showOverlay(`<div class="stamp">COUNCIL DISSOLVED</div><h2>The Harrow light spreads</h2><p>Four regions have fallen to dread.</p><button onclick="hideOverlay();newCampaign()">New campaign</button>`);}
 
 // ================= GLOBE VIEW =================
 const gscene=new THREE.Scene();gscene.background=new THREE.Color(0x07090b);
@@ -2088,13 +2087,11 @@ function renderGlobe(now,dt){
   const camDir=gcam.position.clone().normalize(),boxes=[];
   const label=(v,txt,col,force)=>{const wv=v.clone().applyMatrix4(globe.matrixWorld);if(wv.clone().normalize().dot(camDir)<0.25)return;const [x,y]=projLow(wv,gcam);const w=txt.length*4;
     const b=[x-w/2-1,y-4,w+2,7];if(!force&&boxes.some(o=>b[0]<o[0]+o[2]&&o[0]<b[0]+b[2]&&b[1]<o[1]+o[3]&&o[1]<b[1]+b[3]))return;boxes.push(b);ptext(c,txt,x,y-3,col);};
-  for(const m of CAMP.missions)label(llv(m.lat,m.lon,GR+0.62),`${MTYPES[m.type].name} ${m.expires-CAMP.day}D`.toUpperCase(),MTYPES[m.type].css,true);
+  for(const m of CAMP.missions)label(llv(m.lat,m.lon,GR+0.62),(m.tut?`TRAINING ${m.tut}/3`:`${MTYPES[m.type].name} ${m.expires-CAMP.day}D`).toUpperCase(),MTYPES[m.type].css,true);
   {const hv=llv(HQ.lat,HQ.lon,GR).applyMatrix4(globe.matrixWorld);if(hv.clone().normalize().dot(camDir)>0.25){const [x,y]=projLow(hv,gcam);ptext(c,'HQ',x,y+4,'#e8c85a');}}
   if(gHover&&gHover.region)label(llv(gHover.region.lat,gHover.region.lon,GR+0.2),`${gHover.region.name} · DREAD ${CAMP.regions[gHover.region.id]}`.toUpperCase(),'#efe6c8',true);
   if(gDist<13)for(const r of REGIONS)label(llv(r.lat,r.lon,GR+0.12),r.name.toUpperCase(),'#cfc7b0');
-  ptext(c,dateStr(CAMP.day),4,4,'#efe6c8',false);
-  ptext(c,`SUPPLIES ${CAMP.supplies}  BRASS ${CAMP.brass}`,4,11,'#cfc7b0',false);
-  if(timeRun&&Math.floor(now/400)%2)ptext(c,'TIME ADVANCING >>',LW-4-17*4,4,'#e8c85a',false);
+  if(timeRun&&Math.floor(now/400)%2)ptext(c,'TIME ADVANCING >>',LW/2,Math.round(LH*0.12),'#e8c85a');
 }
 function globeDrag(dx,dy){gYawGoal+=dx*0.006*(gDist/14);gPitchGoal=Math.max(-1.3,Math.min(1.3,gPitchGoal+dy*0.006*(gDist/14)));gYaw=gYawGoal;gPitch=gPitchGoal;}
 
@@ -2107,11 +2104,11 @@ const bmoon=new THREE.DirectionalLight(0xb8c8e0,0.9);bmoon.position.set(-6,14,10
 const CELLW=4.6,CELLH=3.0;
 const ROOMS=[
   {id:'lab',name:'Laboratory',col:0,row:0},{id:'command',name:'Command',col:1,row:0},{id:'wireless',name:'Wireless room',col:2,row:0},{id:'workshop',name:'Workshop',col:3,row:0},
-  {id:'barracks',name:'Barracks',col:0,row:1},{id:'infirmary',name:'Infirmary',col:1,row:1},{id:'annex',name:'Excavation',col:2,row:1,dig:'annex'},{id:'bay',name:'Excavation',col:3,row:1,dig:'bay'},
+  {id:'barracks',name:'Barracks',col:0,row:1},{id:'infirmary',name:'Infirmary',col:1,row:1},{id:'annex',name:'Armoury',col:2,row:1},{id:'bay',name:'Firing range',col:3,row:1},
 ];
 let bRoom='command',bHover=null,bx=0,by=-2.2,bzoom=7.6,bzoomGoal=7.6,bLights=[];
 const roomX=r=>(r.col-1.5)*CELLW,roomY=r=>-(r.row+1)*CELLH;
-function roomName(r){return r.dig?(CAMP.rooms[r.dig]?DIG[r.dig].name:'Excavation'):r.name;}
+function roomName(r){return r.name;}
 function buildBaseScene(){
   while(baseRoot.children.length)baseRoot.remove(baseRoot.children[0]);bLights=[];
   const g=baseRoot,dirt=lam(0x3b2c1f),dirt2=lam(0x4a3726),timber=lam(0x6b4a2a),plank=lam(0x5c4530),brick=lam(0x7a4a36),stone=lam(0x8a8272),dark=lam(0x2a2018);
@@ -2123,7 +2120,7 @@ function buildBaseScene(){
   add(g,box(Wt,0.4,4.4),dirt2,0,-CELLH,0,false);
   for(const r of ROOMS){
     const R=new THREE.Group();R.position.set(roomX(r),roomY(r),0);g.add(R);
-    const built=!r.dig||CAMP.rooms[r.dig];
+    const built=true;
     add(R,box(CELLW-0.4,0.12,4),built?plank:dirt2,0,0.06,0,false);
     add(R,box(CELLW-0.4,CELLH-0.4,0.1),built?({lab:stone,command:brick,wireless:plank,workshop:brick,barracks:plank,infirmary:lam(0xb8b0a0)}[r.id]||plank):dirt,0,(CELLH-0.4)/2,-1.95,false);
     if(built){for(const s of [-1,1])add(R,box(0.16,CELLH-0.4,0.16),timber,s*(CELLW/2-0.3),(CELLH-0.4)/2,1.7,false);add(R,box(CELLW-0.4,0.16,0.16),timber,0,CELLH-0.5,1.7,false);
@@ -2149,7 +2146,7 @@ function roomProps(r,R,built){
   const glow=c=>new THREE.MeshBasicMaterial({color:c});
   if(!built){for(let i=0;i<6;i++){const m=prop(R,new THREE.DodecahedronGeometry(0.4+prand(i,r.col,1)*0.4),0x5a4430,-1.4+i*0.55,0.25,-0.8+prand(i,r.row,2)*1.5);m.rotation.set(i,i*2,0);}
     prop(R,box(0.12,2.2,0.12),0x6b4a2a,-1.6,1.1,1.2);prop(R,box(0.12,2.2,0.12),0x6b4a2a,1.6,1.1,1.2);prop(R,box(3.4,0.12,0.12),0x6b4a2a,0,2.2,1.2);
-    if(CAMP.dig&&CAMP.dig.kind===r.dig){prop(R,sph(0.08,8,6),glow(0xffd08a),0.6,0.4,0.9);const pl=new THREE.PointLight(0xffb860,8,5,1.4);pl.position.set(0.6,0.8,1);R.add(pl);bLights.push(pl);}
+    if(false){prop(R,sph(0.08,8,6),glow(0xffd08a),0.6,0.4,0.9);const pl=new THREE.PointLight(0xffb860,8,5,1.4);pl.position.set(0.6,0.8,1);R.add(pl);bLights.push(pl);}
     return;}
   const id=r.dig?r.dig:r.id;
   if(id==='command'){prop(R,box(2.2,0.08,1.2),0x3e5a36,0,0.9,-0.3);for(const [x,z] of [[-1,-0.8],[1,-0.8],[-1,0.2],[1,0.2]])prop(R,box(0.08,0.85,0.08),0x4a3220,x,0.45,z);
@@ -2160,7 +2157,7 @@ function roomProps(r,R,built){
   if(id==='lab'||id==='annex'){prop(R,box(2.6,0.08,0.8),0x6a6a62,0,0.85,-1.3);for(let i=0;i<5;i++)prop(R,cyl(0.08,0.08,0.25,8),glow(i%2?0x5ff0d8:0x9fe8a0),-1.1+i*0.55,1.02,-1.3);
     const tank=prop(R,cyl(0.42,0.42,1.6,12),0x7fd8c8,id==='lab'?1.4:-1.4,0.8,0.2,{transparent:true,opacity:0.45});
     prop(R,sph(0.17,10,8),0xb08a3a,id==='lab'?1.4:-1.4,1.2,0.2);prop(R,box(1.4,0.8,0.05),0x203a2a,-0.8,1.9,-1.9);
-    if(id==='lab'&&CAMP.spec.lantern+(CAMP.done.includes('optics')?1:0)>0){prop(R,sph(0.25,10,8),0x3a3a40,-1.2,0.5,0.6);prop(R,sph(0.09,8,6),glow(0xfff38a),-1.2,0.55,0.83);}}
+    if(id==='lab'&&CAMP.salvage>0){prop(R,sph(0.25,10,8),0x3a3a40,-1.2,0.5,0.6);prop(R,sph(0.09,8,6),glow(0xfff38a),-1.2,0.55,0.83);}}
   if(id==='workshop'||id==='bay'){prop(R,box(2.2,0.1,0.8),0x5a4030,-0.4,0.8,-1.3);prop(R,box(0.5,0.4,0.3),0x2e2e2c,1.2,0.6,-0.6);prop(R,box(0.3,0.4,0.25),0x2e2e2c,1.2,0.2,-0.6);
     for(let i=0;i<3;i++)prop(R,box(0.5,0.4,0.5),0x7a6038,-1.6+i*0.55,0.2,0.9);
     const leg=prop(R,cyl(0.09,0.05,2.6,6),0x5a6a66,0.4,1.6,0.1);leg.rotation.z=1.2;prop(R,sph(0.06,6,6),glow(0xff8a40),1.3,0.9,-0.3);}
@@ -2172,12 +2169,9 @@ function roomProps(r,R,built){
 let baseFigures=[];
 function updateBaseFigures(){
   for(const f of baseFigures)baseRoot.remove(f);baseFigures=[];
-  const fit=CAMP.roster.filter(s=>!s.wound),hurt=CAMP.roster.filter(s=>s.wound);
-  const place=(s,r,x,z,lie)=>{try{const m=makeUnitMesh({id:s.rid,team:'squad',type:s.cls,nat:s.nat,weapon:s.weapon||CLASSES[s.cls].weapons[0],x:0,y:0});
-    m.position.set(roomX(r)+x,roomY(r)+(lie?0.5:0.12),z);m.rotation.y=lie?0:(prand(s.rid,1,1)-0.5)*1.2;if(lie){m.rotation.z=Math.PI/2;m.position.x+=0.35;}m.scale.setScalar(1.25);baseRoot.add(m);baseFigures.push(m);}catch(e){}};
-  const B=ROOMS.find(r=>r.id==='barracks'),I=ROOMS.find(r=>r.id==='infirmary'),Cm=ROOMS.find(r=>r.id==='command'),Lb=ROOMS.find(r=>r.id==='lab'),Wk=ROOMS.find(r=>r.id==='workshop');
-  fit.slice(0,10).forEach((s,i)=>{if(i===0)place(s,Cm,-0.9,0.7);else if(i===1)place(s,Wk,0.2,0.4);else if(i===2)place(s,Lb,0.2,0.5);else place(s,B,-1.6+(i-3)*0.6,0.7+((i%2)*0.3));});
-  hurt.slice(0,3).forEach((s,i)=>place(s,I,-1.4+i*1.4,-1,true));
+  const R=id=>ROOMS.find(r=>r.id===id),spots={soldier:['barracks',-1.2,0.7],scout:['wireless',0.8,0.5],medic:['infirmary',0.4,0.6],engineer:['workshop',0.2,0.4],sniper:['bay',0,0.5]};
+  Object.keys(CLASSES).forEach((k,i)=>{if(!CAMP.cls[k].on)return;const [rid,x,z]=spots[k],r=R(rid);const P=PEOPLE[i];
+    try{const m=makeUnitMesh({id:i+1,team:'squad',type:k,nat:P.nat,weapon:classStats(k,P).weapon,x:0,y:0});m.position.set(roomX(r)+x,roomY(r)+0.12,z);m.rotation.y=(prand(i,1,1)-0.5)*1.2;m.scale.setScalar(1.25);baseRoot.add(m);baseFigures.push(m);}catch(e){}});
 }
 function renderBase(now,dt){
   bzoom+=(bzoomGoal-bzoom)*Math.min(1,dt*6);
@@ -2192,161 +2186,159 @@ function renderBase(now,dt){
     const st=roomStatus(r);if(st)ptext(c,st,x,y+5,'#8fe07a');
     if(sel){const [x0,y0]=projLow(new THREE.Vector3(roomX(r)-CELLW/2+0.25,roomY(r)+CELLH-0.35,1.9),bcam),[x1,y1]=projLow(new THREE.Vector3(roomX(r)+CELLW/2-0.25,roomY(r)+0.1,1.9),bcam);
       c.fillStyle='#ffd36b';for(const [px,py,sx,sy] of [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){c.fillRect(Math.min(px,px+sx*6),py,6,1);c.fillRect(px,Math.min(py,py+sy*6),1,6);}}}
-  ptext(c,`FERME HAUTE · ${dateStr(CAMP.day)}`,4,4,'#efe6c8',false);
-  ptext(c,`SUPPLIES ${CAMP.supplies}  BRASS ${CAMP.brass}  SPECIMENS ${CAMP.spec.hollowed}/${CAMP.spec.lantern}/${CAMP.spec.walker}`,4,11,'#cfc7b0',false);
 }
 function pct(o){return Math.min(99,Math.floor(o.prog/o.days*100));}
-function roomStatus(r){const C=CAMP;
-  if(r.id==='lab'&&C.research)return `${RESEARCH.find(x=>x.id===C.research.id).name.toUpperCase()} ${pct(C.research)}%`;
-  if(r.id==='workshop'&&C.build)return `${GEAR[C.build.id].name.toUpperCase()} ${pct(C.build)}%`;
-  if(r.id==='barracks'&&C.train)return `TRAINING ${CLASSES[C.train.cls].name.toUpperCase()} ${pct(C.train)}%`;
-  if(r.id==='infirmary'){const n=C.roster.filter(s=>s.wound).length;return n?`${n} WOUNDED`:'';}
-  if(r.id==='wireless')return C.missions.length?`${C.missions.length} CONTACT${C.missions.length>1?'S':''}`:'';
-  if(r.dig&&C.dig&&C.dig.kind===r.dig)return `DIGGING ${pct(C.dig)}%`;
-  if(r.dig&&!C.rooms[r.dig])return 'CLICK TO DIG';
-  if(r.id==='barracks'&&C.roster.some(s=>(s.rank>=1&&!s.pas)||(s.rank>=2&&!s.act)))return 'PROMOTION READY';
-  return '';}
+function roomStatus(r){return '';}
 
-// ================= STRATEGY UI: view switching, side panels, mission overview, debrief =================
+
+// ================= TUTORIAL (first 3 missions) + mobile game shell =================
+const TUTS=[
+  {tut:1,type:'assault',place:'Training ground: Ferme Haute',slots:['soldier','soldier'],pods:[[['hollowed','hollowed'],9,11,3,12]],unlock:'medic',reward:{supplies:40,salvage:2},
+   steps:[
+    {t:'Tap one of your soldiers (bottom of the map, or the icons on the left) to select them.',ev:'select'},
+    {t:'Blue tiles show where they can move. Tap a tile to preview, then tap it again to move.',ev:'move'},
+    {t:'Shields around a soldier show cover from that side: tall = full cover, short = half. Cover makes you much harder to hit.',ok:1},
+    {t:'After moving, a soldier can act. Tap an enemy to see your hit chance, then tap again to fire. No enemy in sight? Move closer first.',ev:'fire'},
+    {t:'The icons over your soldier are their actions. Hold any icon to read what it does.',ok:1},
+    {t:'When everyone has acted, the turn ends by itself. You can also tap END TURN.',ev:'endturn'},
+    {t:'Destroy both Hollowed to win. Victory unlocks the Medic.',ok:1}]},
+  {tut:2,type:'defend',place:'Training ground: the Old Mill',slots:['soldier','soldier','medic'],pods:[[['hollowed'],8,10,3,14]],waves:[{turn:2,list:['hollowed','hollowed']},{turn:4,list:['hollowed','lantern']}],turns:6,unlock:'engineer',reward:{supplies:50,salvage:3},
+   steps:[
+    {t:'Defend missions: survive until the last turn. Harrow waves come over the rise.',ok:1},
+    {t:'Overwatch (eye icon) makes a soldier fire at the first enemy that moves into view. Try it now.',ev:'overwatch'},
+    {t:'Hunker (shield icon) doubles cover for a turn. Good when you are outnumbered.',ok:1},
+    {t:'Your Medic heals. Select them, tap the medkit icon, then tap a wounded soldier next to them.',ok:1},
+    {t:'Lanterns float and mark your soldiers, so the Harrow aim better at them. Shoot Lanterns first.',ok:1}]},
+  {tut:3,type:'capture',place:'Training ground: Spire Hill',slots:['soldier','soldier','medic','engineer'],pods:[[['hollowed','hollowed'],6,10],[['hollowed','lantern'],1,5]],unlock:'scout',reward:{supplies:60,salvage:4},
+   steps:[
+    {t:'Capture missions: end your turn with a soldier next to the spire, two turns in a row. You do not have to kill everything.',ok:1},
+    {t:'Engineers throw Mills bombs (grenade icon). Bombs ignore cover and wreck sandbags.',ok:1},
+    {t:'The spire calls a new Hollowed every 3 turns. Move fast.',ok:1}]},
+];
+const AFTER_TUT=[
+  {view:'base',t:'This is the base. Playing a class levels it up. Loot from missions buys class upgrades: tap the gold-framed icon to buy one.'},
+  {view:'globe',t:'The war map. Tap ▶ to let days pass until contacts appear. Each one expires, and ignored contacts raise dread. Good luck.'}];
+let coachStep=null,coachDone=new Set();
+function tutMission(n){const T=TUTS[n-1];return {id:900+n,tut:n,type:T.type,setting:'flanders',region:'picardy',place:T.place,lat:HQ.lat+0.15,lon:HQ.lon+0.5,expires:99999,reward:T.reward};}
+function curTut(){return CUR&&CUR.tut?TUTS[CUR.tut-1]:null;}
+function tutEvent(name){const T=curTut();if(!T||coachStep===null)return;const s=T.steps[coachStep];if(s&&s.ev===name)nextCoach();}
+function nextCoach(){const T=curTut();if(!T)return hideCoach();coachStep++;if(coachStep>=T.steps.length){coachStep=null;return hideCoach();}showCoach(T.steps[coachStep]);}
+function showCoach(s,after){const el=$('coach');el.innerHTML=`<div class="ct">${s.t}</div>${s.ok||after?`<button onclick="${after?'hideCoach()':'nextCoach()'}">GOT IT</button>`:'<small>(do it to continue)</small>'}`;el.style.display='block';document.body.classList.add('coaching');sfx('select');}
+function hideCoach(){const el=$('coach');if(el)el.style.display='none';document.body.classList.remove('coaching');}
+function startTutCoach(){const T=curTut();if(!T)return;coachStep=0;setTimeout(()=>showCoach(T.steps[0]),1200);}
+function afterTutCoach(view){if(!CAMP||CAMP.tut<4)return;const a=AFTER_TUT.find(x=>x.view===view);if(!a||CAMP.seen&&CAMP.seen[view])return;CAMP.seen=CAMP.seen||{};CAMP.seen[view]=1;saveCamp();setTimeout(()=>showCoach({t:a.t},true),600);}
+// ---- settings sheet ----
+function openSettings(){showOverlay(`<h2>Settings</h2>
+  <div class="setgrid"><button onclick="toggleMusic();openSettings()">${Music.on?'♪ Music: ON':'♪ Music: OFF'}</button><button onclick="toggleSfx();openSettings()">${SFX_ON?'🔊 Sound: ON':'🔇 Sound: OFF'}</button>
+  <button onclick="setVariant(VARIANT+1);openSettings()">Theme: ${VARIANTS[VARIANT]}</button><button onclick="cyclePX();openSettings()">Pixel size: ${PX}</button>
+  ${inMission?`<button onclick="hideOverlay();if(confirm('Retreat? The mission counts as lost.'))gameOver(false)">Retreat from mission</button>`:`<button onclick="hideOverlay();if(confirmNew())newCampaign()">New campaign</button>`}</div>
+  <button style="width:100%" onclick="hideOverlay()">CLOSE</button>`,'sheet');}
+function updateChrome(){
+  const b=document.body;b.classList.remove('v-tactical','v-globe','v-base');b.classList.add('v-'+VIEW);
+  const fab=$('fab');if(fab){fab.style.display=VIEW==='base'?'none':'';fab.innerHTML=VIEW==='tactical'?`${icon('whistle',22)}<span>END TURN</span>`:timeRun?'<span>❚❚ PAUSE</span>':'<span>▶ TIME</span>';
+    fab.disabled=VIEW==='globe'&&CAMP&&CAMP.tut<4;fab.dataset.tip=VIEW==='tactical'?'End turn':'Advance time';fab.dataset.desc=VIEW==='tactical'?'The Harrow move next.':'Days pass until something happens: new contacts, expiring ones, supply drops.';}
+  for(const [id,v] of [['tabmap','globe'],['tabup','base']]){const t=$(id);if(t)t.classList.toggle('on',VIEW===v);}
+  const sb=$('squadbar'),tp=$('top');if(sb&&tp)sb.style.top=(tp.offsetHeight+8)+'px';
+}
+function fabTap(){if(VIEW==='tactical')endPlayerTurn();else if(VIEW==='globe')toggleTime();updateChrome();}
+
+// ================= STRATEGY UI (mobile-first: full-screen views, icon buttons, tap-and-hold tooltips) =================
 const THEME={assault:1,defend:0,capture:2,harrow:3,globe:4,base:5,briefing:6,desert:7,snow:8,alpine:9,victory:10};
 function themeFor(m){return ['desert','snow','alpine'].includes(m.setting)?m.setting:m.type;}
 function playTheme(k){const v=THEME[k];if(v===undefined)return;if(VARIANT!==v)setVariant(v);if(Music.on&&Music.ac)musicStart();}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function showView(v){
   if(v!=='tactical'&&inMission){banner('IN THE FIELD');return;}
-  VIEW=v;document.body.classList.toggle('fullmap',v==='tactical');$('tacside').style.display=v==='tactical'?'flex':'none';$('stratside').style.display=v==='tactical'?'none':'flex';
-  $('camhelp').textContent=v==='globe'?'drag to spin · wheel zoom · click a pin · Space advances time · B base':v==='base'?'click a room · drag to pan · wheel zoom · G globe':'drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size';
-  if(v==='globe'){playTheme('globe');$('objective').textContent='War map';$('turninfo').textContent=dateStr(CAMP.day);}
-  if(v==='base'){timeRun=false;playTheme('base');updateBaseFigures();$('objective').textContent='Ferme Haute HQ';$('turninfo').textContent=dateStr(CAMP.day);}
-  for(const [id,on] of [['globebtn',v==='globe'],['basebtn',v==='base']]){const b=$(id);if(b){b.style.background=on?'#6b5a2e':'';b.disabled=inMission;}}
-  renderStrat();updateTouchbar();setTimeout(resize,0);
+  VIEW=v;document.body.classList.add('fullmap');
+  if(v==='globe'){playTheme('globe');}
+  if(v==='base'){timeRun=false;playTheme('base');updateBaseFigures();}
+  renderStrat();updateChrome();hideCoach();if(v!=='tactical')afterTutCoach(v);setTimeout(()=>{resize();updateChrome();},0);
 }
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function pips(n,max=5){let s='';for(let i=0;i<max;i++)s+=`<i style="display:inline-block;width:7px;height:7px;margin-right:1px;background:${i<n?['#7fbf6a','#b8c060','#e0b050','#e08040','#d85030'][Math.min(4,n-1)]:'#3a332a'}"></i>`;return s;}
-function bar(o){return `<div style="background:#2a241c;height:5px;margin:3px 0"><div style="background:#8fe07a;height:5px;width:${pct(o)}%"></div></div>`;}
-function sbtn(label,fn,on=true,title=''){return `<button class="sb" ${on?'':'disabled'} title="${esc(title)}" onclick="${fn}">${label}</button>`;}
-function resLine(){const C=CAMP;return `<div class="small" style="color:var(--dim)">${dateStr(C.day)} · supplies <b style="color:var(--text)">${C.supplies}</b> · brass <b style="color:var(--text)">${C.brass}</b> · specimens: Hollowed ${C.spec.hollowed}, Lantern ${C.spec.lantern}, Walker ${C.spec.walker}</div>`;}
-function projects(){const C=CAMP,out=[];
-  if(C.research)out.push(`Lab: ${RESEARCH.find(x=>x.id===C.research.id).name}${bar(C.research)}`);
-  if(C.build)out.push(`Workshop: ${GEAR[C.build.id].name}${bar(C.build)}`);
-  if(C.train)out.push(`Training: ${CLASSES[C.train.cls].name} ${C.train.kind==='unlock'?'course':DRILL[C.drill[C.train.cls]].name}${bar(C.train)}`);
-  if(C.dig)out.push(`Digging: ${DIG[C.dig.kind].name}${bar(C.dig)}`);
-  return out.length?out.map(x=>`<div class="small">${x}</div>`).join(''):'<div class="small" style="color:var(--dim)">No projects running. The laboratory, workshop and barracks are in the base.</div>';}
-function missionRow(m){const T=MTYPES[m.type],R=REGIONS.find(r=>r.id===m.region);
-  return `<div class="mrow" onclick="openBriefing(${m.id})"><b style="color:${T.css}">${T.name.toUpperCase()}</b> · ${esc(m.place)}, ${R.name}<div class="small" style="color:var(--dim)">expires in ${m.expires-CAMP.day} days · reward ${m.reward.supplies} supplies, ${m.reward.brass} brass</div></div>`;}
+function topInfo(){const C=CAMP;$('objective').innerHTML=`<span data-tip="Supplies" data-desc="Earned from missions and a monthly allotment. Spent on class upgrades.">⛁ ${C.supplies}</span> &nbsp; <span data-tip="Harrow salvage" data-desc="Brass and specimens from Harrow dead. Needed for higher upgrades.">◆ ${C.salvage}</span>`;$('turninfo').textContent=dateStr(C.day);}
 function renderStrat(){
-  if(!CAMP||VIEW==='tactical')return;const C=CAMP,el=$('stratside');let h='';
-  $('turninfo').textContent=dateStr(C.day);
+  if(!CAMP)return;const el=$('stratui');if(!el)return;
+  if(VIEW==='tactical'){el.innerHTML='';el.className='';return;}
+  topInfo();const C=CAMP;
   if(VIEW==='globe'){
-    h+=`<div class="box"><h3>War map</h3>${resLine()}<div style="margin:6px 0">${sbtn(timeRun?'❚❚ Pause (Space)':'▶ Advance time (Space)','toggleTime()',!C.over)} ${sbtn('Base (B)',"showView('base')")}</div>${projects()}</div>`;
-    h+=`<div class="box"><h3>Harrow activity</h3>${C.missions.length?C.missions.map(missionRow).join(''):'<div class="small" style="color:var(--dim)">No contacts. Advance time and the wireless will pick something up.</div>'}</div>`;
-    h+=`<div class="box"><h3>Dread by region</h3><table style="width:100%">${REGIONS.map(r=>`<tr onmouseenter="gHover={region:REGIONS.find(x=>x.id==='${r.id}')}" onclick="faceGlobe(${r.lat},${r.lon})" style="cursor:pointer"><td class="small">${r.name}${r.landing?' <span style="color:#5ff0d8">◆</span>':''}</td><td class="r">${pips(C.regions[r.id])}</td></tr>`).join('')}</table><div class="small" style="color:var(--dim)">◆ cylinder landing. Four regions at full dread and the council gives up.</div></div>`;
-    h+=`<div class="box"><h3>Dispatches</h3>${C.log.slice(-7).reverse().map(([d,t])=>`<div class="small"><span style="color:var(--dim)">${dateStr(d)}</span> ${esc(t)}</div>`).join('')}</div>`;
+    el.className='globe';
+    el.innerHTML=C.missions.length?C.missions.map(m=>{const T=MTYPES[m.type],R=REGIONS.find(r=>r.id===m.region);
+      return `<button class="chip" style="border-color:${T.css}" onclick="openBriefing(${m.id})" data-tip="${esc(missionName(m))}" data-desc="${esc(`${R.name} · ${T.desc} · ${m.expires-C.day} days left · reward ${m.reward.supplies} supplies, ${m.reward.salvage} salvage`)}">${icon(T.icon,20)}<span><b style="color:${T.css}">${T.name.toUpperCase()}</b><br>${esc(m.place)}${m.tut?` · training ${m.tut}/3`:` · ${m.expires-C.day}d`}</span></button>`;}).join('')
+      :`<div class="chip dim">No contacts. Tap ▶ to let time pass.</div>`;
   }else{
-    const r=ROOMS.find(x=>x.id===bRoom);
-    h+=`<div class="box"><h3>Ferme Haute HQ</h3>${resLine()}<div style="margin:6px 0">${ROOMS.map(x=>`<button class="sb ${x.id===bRoom?'on':''}" onclick="selectRoom('${x.id}')">${roomName(x)}</button>`).join(' ')}</div></div>`;
-    h+=`<div class="box"><h3>${roomName(r)}</h3>${roomPanel(r)}</div>`;
+    el.className='base';
+    el.innerHTML=`<div class="bhead">CLASSES · tap to upgrade, hold for details</div>`+Object.keys(CLASSES).map(k=>{const c=CLASSES[k],S=C.cls[k],st=classStats(k,PEOPLE[0]);
+      const xpPct=S.lvl>=MAXLVL?100:Math.round(S.xp/XP_NEXT(S.lvl)*100);
+      let ups='';
+      if(!S.on){const u=UNLOCK[k];ups=`<button class="buy" ${canAfford(u)?'':'disabled'} onclick="unlockClass('${k}')" data-tip="Unlock ${c.name}" data-desc="${esc(c.desc+' Cost: '+costStr(u)+'.')}">UNLOCK · ⛁${u.supplies}${u.salvage?' ◆'+u.salvage:''}</button>`;}
+      else ups=CLASS_UP[k].map((u,i)=>{const own=i<S.up,next=i===S.up,cost=UP_COST[i];
+        return `<button class="up ${own?'own':next?'next':'lock'}" ${next&&canAfford(cost)?'':own?'':'disabled'} onclick="${next?`buyUpgrade('${k}')`:''}" data-tip="${esc(u.name)}${own?' ✓':''}" data-desc="${esc(u.desc+(own?' Owned.':' Cost: '+costStr(cost)+'.'+(next?'':' Buy the earlier upgrades first.')))}">${icon(u.icon,20)}${next?`<small>⛁${cost.supplies}<br>◆${cost.salvage}</small>`:''}</button>`;}).join('');
+      return `<div class="ccard ${S.on?'':'off'}"><div class="cid" data-tip="${c.name} · level ${S.lvl}" data-desc="${esc(`${c.desc} HP ${st.maxHp} · aim ${st.aim} · move ${st.mob} · ${WEAPONS[st.weapon].name} · ${ABILITIES[st.ability].name}. Levels come from playing this class: +2 aim per level, +1 HP every 3 levels.`)}">${icon(CICON[k],32)}<span><b>${c.name.toUpperCase()}</b><br>LV ${S.lvl}<i class="xpb"><i style="width:${xpPct}%"></i></i></span></div><div class="ups">${ups}</div></div>`;}).join('')+
+      `<button class="chip dim" style="margin-top:6px" onclick="if(confirmNew())newCampaign()" data-tip="New campaign" data-desc="Wipe progress and start over.">↺ NEW CAMPAIGN</button>`;
   }
-  el.innerHTML=h;
 }
-function selectRoom(id){bRoom=id;sfx('select');renderStrat();}
-function roomPanel(r){const C=CAMP;
-  if(r.id==='command')return `${projects()}<div style="margin-top:6px">${sbtn('Open war map (G)',"showView('globe')")}</div>
-    <div class="small" style="margin-top:6px">Missions won ${C.won} · lost ${C.lost} · fallen ${C.fallen.length}</div>${C.fallen.length?`<div class="small" style="color:var(--dim)">Remembered: ${C.fallen.map(esc).join(', ')}</div>`:''}
-    <div style="margin-top:8px">${sbtn('New campaign','if(confirmNew())newCampaign()',true)}</div>`;
-  if(r.id==='wireless')return `<div class="small">The wireless listens for Harrow signals. Contacts appear on the war map; each one expires if no one answers.</div>${C.missions.map(missionRow).join('')||'<div class="small" style="color:var(--dim)">No contacts.</div>'}`;
-  if(r.id==='lab')return `${C.rooms.annex?'<div class="small pos">Annex dug: research +50%.</div>':''}${[1,2,3].map(t=>`<div class="small" style="margin-top:6px;color:var(--accent)">TIER ${'I'.repeat(t)}</div>`+RESEARCH.filter(x=>x.tier===t).map(x=>{const st=researchState(x);
-      return `<div class="mrow ${st}"><b>${x.name}</b> <span class="small">${st==='done'?'<span class="pos">done</span>':st==='active'?`${pct(C.research)}%`:`${x.days} days`}</span><div class="small">${x.desc}</div>
-      <div class="small" style="color:var(--dim)">${st==='locked'?'Needs: '+x.req.map(q=>RESEARCH.find(y=>y.id===q).name).join(' + '):st==='open'?'Costs: '+needStr(x.need):''}</div>
-      ${st==='open'?sbtn('Begin',`startResearch('${x.id}')`,!C.research&&needMet(x.need),needMet(x.need)?'':'Not enough materials'):''}${st==='active'?bar(C.research):''}</div>`;}).join('')).join('')}`;
-  if(r.id==='workshop')return `${C.rooms.bay?'<div class="small pos">Bay dug: workshop and training +50%.</div>':''}${Object.entries(GEAR).map(([id,g])=>{const ok=C.done.includes(g.req);
-      return `<div class="mrow ${ok?'':'locked'}"><b>${g.name}</b> <span class="small">${g.slot} · ${g.desc} · in stock ${C.stock[id]||0}</span>
-      <div class="small" style="color:var(--dim)">${ok?`Costs ${g.cost.supplies} supplies, ${g.cost.brass||0} brass · ${g.days} days`:'Needs research: '+RESEARCH.find(x=>x.id===g.req).name}</div>
-      ${ok?sbtn(C.build&&C.build.id===id?`Building ${pct(C.build)}%`:'Build',`startBuild('${id}')`,!C.build&&canAfford(g.cost)):''}</div>`;}).join('')}`;
-  if(r.id==='barracks')return barracksPanel();
-  if(r.id==='infirmary'){const w=C.roster.filter(s=>s.wound);return `<div class="small">Wounds heal 2 days' worth per day. Wounded soldiers cannot deploy.</div>`+(w.length?w.map(s=>`<div class="mrow">${esc(sname(s))} <span class="small neg">${s.wound} days</span></div>`).join(''):'<div class="small" style="color:var(--dim)">The cots are empty.</div>');}
-  if(r.dig){const k=r.dig,D=DIG[k];if(C.rooms[k])return `<div class="small pos">${D.name} is open. ${D.desc}</div>`;
-    return `<div class="small">Clear the collapsed cellar for a <b>${D.name}</b>. ${D.desc}</div><div class="small" style="color:var(--dim)">${D.cost} supplies · ${D.days} days</div>${C.dig&&C.dig.kind===k?bar(C.dig):sbtn('Excavate',`startDig('${k}')`,!C.dig&&C.supplies>=D.cost)}`;}
-  return '';
-}
-function confirmNew(){return window.__noConfirm||true;}
-function classPanel(){const C=CAMP;
-  return Object.entries(CLASSES).map(([k,c])=>{const un=C.unlocked.includes(k),lvl=C.drill[k],t=C.train&&C.train.cls===k,u=c.unlock;
-    let act='';
-    if(!un)act=u.req&&!C.done.includes(u.req)?`<span class="small neg">Needs research: ${RESEARCH.find(x=>x.id===u.req).name}</span>`:t?bar(C.train):sbtn(`Train (${u.supplies} sup, ${u.days}d)`,`startTrain('unlock','${k}')`,!C.train&&C.supplies>=u.supplies);
-    else act=(lvl<2?(t?bar(C.train):sbtn(`${DRILL[lvl].name} (${DRILL[lvl].cost} sup)`,`startTrain('drill','${k}')`,!C.train&&C.supplies>=DRILL[lvl].cost,DRILL[lvl].desc)):'<span class="small pos">fully drilled</span>')+' '+sbtn('Recruit (30)',`recruit('${k}')`,C.supplies>=30&&C.roster.length<10);
-    return `<div class="mrow ${un?'':'locked'}"><b>${c.name}</b> <span class="small">HP ${c.hp} · move ${c.mob} · aim ${c.aim} · sight ${c.vision}${c.defense?` · evasion ${c.defense}`:''}${lvl?` · drill ${'I'.repeat(lvl)}`:''}</span>
-      <div class="small">${c.desc} Weapons: ${c.weapons.map(w=>WEAPONS[w].name).join(', ')}.</div>
-      <div class="small" style="color:var(--dim)">Actives: ${c.act.map(a=>ABILITIES[a].name).join(' / ')} · Passives: ${c.pas.map(p=>PASSIVES[p].name).join(' / ')}</div>${act}</div>`;}).join('');}
-function barracksPanel(){const C=CAMP;
-  const rows=C.roster.map(s=>{const c=CLASSES[s.cls],st=soldierStats(s);
-    const wopts=c.weapons.filter(w=>!GEAR[w]||C.stock[w]>0||s.weapon===w).map(w=>`<option value="${w}" ${s.weapon===w?'selected':''}>${WEAPONS[w].name}${GEAR[w]?' ('+(C.stock[w]||0)+' spare)':''}</option>`).join('');
-    const aopts=['',...Object.keys(GEAR).filter(g=>GEAR[g].slot==='armour'&&(C.stock[g]>0||s.armour===g))].map(a=>`<option value="${a}" ${(s.armour||'')===a?'selected':''}>${a?GEAR[a].name:'No armour'}</option>`).join('');
-    let promo='';
-    if(s.rank>=1&&!s.pas)promo+=`<div class="small" style="color:#ffd36b">Promotion: pick a passive</div>`+c.pas.map(p=>sbtn(PASSIVES[p].name,`pickSkill(${s.rid},'pas','${p}')`,true,PASSIVES[p].desc)).join(' ');
-    if(s.rank>=2&&!s.act)promo+=`<div class="small" style="color:#ffd36b">Promotion: pick an active</div>`+c.act.map(a=>sbtn(ABILITIES[a].name,`pickSkill(${s.rid},'act','${a}')`,true,ABILITIES[a].desc)).join(' ');
-    const next=s.rank<3?` · ${XP_RANK[s.rank+1]-s.xp} XP to ${RANKNAME[s.rank+1]}`:'';
-    return `<div class="mrow"><b>${esc(sname(s))}</b> <span class="small">${c.name} · ${s.nat}${s.wound?` · <span class="neg">wounded ${s.wound}d</span>`:''}</span>
-      <div class="small">HP ${st.maxHp} · move ${st.mob} · aim ${st.aim}${st.armor?` · armour ${st.armor}`:''} · ${ABILITIES[st.ability].name}${s.pas?` · ${PASSIVES[s.pas].name}`:''} · kills ${s.kills}${next}</div>
-      <div class="small">Weapon <select onchange="equip(${s.rid},'weapon',this.value)">${wopts}</select> Armour <select onchange="equip(${s.rid},'armour',this.value)">${aopts}</select></div>${promo}</div>`;}).join('');
-  return `<div class="small" style="color:var(--accent)">SOLDIERS (${C.roster.length}/10)</div>${rows}<div class="small" style="margin-top:8px;color:var(--accent)">CLASSES · unlock, drill, recruit</div>${classPanel()}`;
-}
-// ---- mission overview (briefing) ----
+function confirmNew(){return window.__noConfirm||window.confirm('Start a new campaign? Progress will be lost.');}
+function selectRoom(id){bRoom=id;sfx('select');}
+// ---- mission overview (briefing): 4 slots, tap to cycle class ----
 let BRIEF=null,BRIEF_SEL=[];
-function openBriefing(id){
-  const m=CAMP.missions.find(x=>x.id===id);if(!m)return;timeRun=false;BRIEF=m;
-  if(!BRIEF_SEL.length||BRIEF_SEL.some(r=>{const s=CAMP.roster.find(x=>x.rid===r);return !s||s.wound;}))BRIEF_SEL=CAMP.roster.filter(s=>!s.wound).slice(0,5).map(s=>s.rid);
-  playTheme('briefing');faceGlobe(m.lat,m.lon);renderBriefing();
-}
-function toggleBrief(rid){const i=BRIEF_SEL.indexOf(rid);if(i>=0)BRIEF_SEL.splice(i,1);else if(BRIEF_SEL.length<5)BRIEF_SEL.push(rid);sfx('select');renderBriefing();}
+function openBriefing(id){const m=CAMP.missions.find(x=>x.id===id);if(!m)return;timeRun=false;updateTouchbar();BRIEF=m;
+  if(m.tut)BRIEF_SEL=TUTS[m.tut-1].slots.slice();else{BRIEF_SEL=CAMP.squad.map(c=>CAMP.cls[c]&&CAMP.cls[c].on?c:'soldier').slice(0,4);while(BRIEF_SEL.length<4)BRIEF_SEL.push('soldier');}
+  playTheme('briefing');faceGlobe(m.lat,m.lon);renderBriefing();}
+function cycleSlot(i){if(BRIEF&&BRIEF.tut){banner('TRAINING SQUAD IS FIXED');return;}const on=Object.keys(CLASSES).filter(k=>CAMP.cls[k].on);BRIEF_SEL[i]=on[(on.indexOf(BRIEF_SEL[i])+1)%on.length];sfx('select');renderBriefing();}
 function renderBriefing(){const m=BRIEF,T=MTYPES[m.type],R=REGIONS.find(r=>r.id===m.region);
-  const sq=CAMP.roster.map(s=>{const on=BRIEF_SEL.includes(s.rid),st=soldierStats(s);return `<label class="bsq ${s.wound?'off':''}"><input type="checkbox" ${on?'checked':''} ${s.wound?'disabled':''} onchange="toggleBrief(${s.rid})"> <b>${esc(sname(s))}</b> · ${CLASSES[s.cls].name} · ${WEAPONS[st.weapon].name} · HP ${st.maxHp}${s.wound?' · wounded':''}</label>`;}).join('');
-  showOverlay(`<div class="stamp">ORDERS · ${T.name.toUpperCase()}</div><h2>${esc(missionName(m))}</h2>
-    <p class="small">${R.name} · ${dateStr(CAMP.day)} · dread ${pips(CAMP.regions[m.region])} · expires in ${m.expires-CAMP.day} days</p>
-    <p>${T.desc}${m.first?' The ridge has a Harrow signal spire on it. Expect Hollowed patrols with Lanterns, and one Walker.':''}</p>
-    <p class="small"><b>Ground:</b> ${SETTINGS[m.setting||'flanders'].name}. <b>Intel:</b> ${m.type==='defend'?'Two patrols close by, then three more waves. Hold for 8 turns.':m.type==='capture'?'Hollowed ×4, Lanterns ×2, a Walker by the spire. The spire calls a Hollowed every 3 turns.':'Hollowed ×6, Lanterns ×2, Walker ×1 sighted.'} <b>Reward:</b> ${m.reward.supplies} supplies, ${m.reward.brass} brass, plus specimens from Harrow dead.</p>
-    <p class="small"><b>Objective:</b> ${m.type==='defend'?'Survive until the end of turn 8, or destroy every wave.':m.type==='capture'?'End your turn with a soldier next to the spire, twice in a row. You do not need to kill everything.':'Destroy every Harrow unit.'}</p>
-    <div style="margin:8px 0"><b>Section (${BRIEF_SEL.length}/5)</b>${sq}</div>
-    <details class="small"><summary>How to fight</summary><ul><li>Each soldier gets a <b>move phase</b> (blue tiles) and then an <b>attack phase</b> (red tiles). Any action ends the soldier's turn.</li><li>Ammunition is unlimited, but magazines run dry. Reload with 4.</li><li>Blue shields show cover: tall = full, short = half. Trenches cover from every side unless enfiladed.</li><li>The Walker telegraphs its heat-ray one turn ahead.</li><li>Keys: 1 fire · 2 overwatch · 3 hunker · 4 reload · 5 class skill · Tab next · Enter end turn.</li></ul></details>
-    <button onclick="deploy()" ${BRIEF_SEL.length?'':'disabled'}>Deploy</button> <button onclick="hideOverlay();playTheme('globe')" style="background:#6b5a3a">Back to the map</button>`);
+  const slots=BRIEF_SEL.map((k,i)=>{const c=CLASSES[k],S=CAMP.cls[k],st=classStats(k,PEOPLE[0]);
+    return `<button class="slot" onclick="cycleSlot(${i})" data-tip="${c.name} · LV ${S.lvl}" data-desc="${esc(`${c.desc} HP ${st.maxHp} · aim ${st.aim} · move ${st.mob} · ${WEAPONS[st.weapon].name} · ${ABILITIES[st.ability].name}. Tap to change class.`)}">${icon(CICON[k],40)}<b>${c.name.toUpperCase()}</b><small>LV ${S.lvl}</small></button>`;}).join('');
+  showOverlay(`<div class="stamp">${T.name.toUpperCase()} · ${SETTINGS[m.setting||'flanders'].name.toUpperCase()}</div><h2>${esc(m.place)}</h2>
+    <p class="small">${R.name} · ${T.desc} · ${m.tut?'training':m.expires-CAMP.day+' days left'} · reward ⛁${m.reward.supplies} ◆${m.reward.salvage}</p>
+    <div class="slots" style="grid-template-columns:repeat(${BRIEF_SEL.length},1fr)">${slots}</div><p class="small" style="text-align:center">${m.tut?`Training ${m.tut} of 3. Win to unlock the ${CLASSES[TUTS[m.tut-1].unlock].name}.`:'Tap a slot to change class. Hold for details.'}</p>
+    <div style="display:flex;gap:8px"><button onclick="deploy()" style="flex:1">DEPLOY</button><button onclick="hideOverlay();playTheme('globe')" style="background:#6b5a3a">BACK</button></div>`);
 }
-function deploy(){
-  const m=BRIEF;if(!m||!BRIEF_SEL.length)return;hideOverlay();try{sfxInit();sfxBus();voxInit();}catch(e){}
-  DEPLOY=BRIEF_SEL.slice();CUR=m;inMission=true;showView('tactical');newGame();playTheme(themeFor(m));musicStart();
-}
+function deploy(){const m=BRIEF;if(!m)return;hideOverlay();try{sfxInit();sfxBus();voxInit();}catch(e){}
+  if(!m.tut){CAMP.squad=BRIEF_SEL.slice();saveCamp();}DEPLOY=BRIEF_SEL.slice();CUR=m;inMission=true;showView('tactical');newGame();playTheme(themeFor(m));musicStart();startTutCoach();}
 // ---- debrief ----
 function debrief(win){
-  const C=CAMP,m=CUR,out=[],dead=units.filter(u=>u.team==='harrow'&&!u.alive);
+  const C=CAMP,m=CUR,dead=units.filter(u=>u.team==='harrow'&&!u.alive);
   C.missions=C.missions.filter(x=>x!==m);C[win?'won':'lost']++;
-  const R=REGIONS.find(r=>r.id===m.region);
-  if(win){C.supplies+=m.reward.supplies;C.brass+=m.reward.brass;C.regions[m.region]=Math.max(0,C.regions[m.region]-2);out.push(`+${m.reward.supplies} supplies, +${m.reward.brass} brass. Dread in ${R.name} falls.`);}
-  else{C.supplies+=10;C.regions[m.region]=Math.min(5,C.regions[m.region]+1);out.push(`+10 supplies. Dread in ${R.name} rises.`);}
-  const got={hollowed:0,lantern:0,walker:0};let br=0;
-  for(const u of dead){if(win||Math.random()<0.3)got[u.type]++;br+=u.type==='walker'?4:1;}
-  for(const k in got)C.spec[k]+=got[k];if(win){C.brass+=br;out.push(`Salvage: ${br} brass, specimens: ${got.hollowed} Hollowed, ${got.lantern} Lantern, ${got.walker} Walker.`);}
-  else if(got.hollowed+got.lantern+got.walker)out.push(`Dragged back under fire: ${got.hollowed} Hollowed, ${got.lantern} Lantern, ${got.walker} Walker specimens.`);
-  const rows=[];
-  for(const u of units.filter(u=>u.team==='squad')){const s=C.roster.find(x=>x.rid===u.rid);if(!s)continue;
-    if(!u.alive){C.roster.splice(C.roster.indexOf(s),1);C.fallen.push(sname(s));rows.push(`<li><b>${esc(sname(s))}</b>: killed in action.</li>`);continue;}
-    s.kills+=u.kills;s.missions++;s.xp+=u.kills+1;const before=s.rank;while(s.rank<3&&s.xp>=XP_RANK[s.rank+1])s.rank++;
-    s.wound=(u.maxHp-u.hp)*2;
-    rows.push(`<li><b>${esc(sname(s))}</b>: ${u.kills} kill${u.kills===1?'':'s'}${s.wound?`, wounded (${s.wound} days)`:''}${s.rank>before?` · <b style="color:#3a7a2a">promoted to ${RANKNAME[s.rank]}</b>${s.rank===1||s.rank===2?' (pick a new skill in the barracks)':''}`:''}</li>`);}
-  addLog(`${win?'Victory':'Defeat'} at ${m.place}.`);
-  inMission=false;CUR=null;DEPLOY=null;globeDirty=true;saveCamp();
+  const R=REGIONS.find(r=>r.id===m.region);let salv=dead.reduce((a,u)=>a+(u.type==='walker'?5:u.type==='lantern'?2:1),0),sup=10;
+  if(win){sup=m.reward.supplies;salv+=m.reward.salvage;C.regions[m.region]=Math.max(0,C.regions[m.region]-2);}else{salv=Math.floor(salv/2);C.regions[m.region]=Math.min(5,C.regions[m.region]+1);}
+  C.supplies+=sup;C.salvage+=salv;
+  const gain={};for(const u of units.filter(u=>u.team==='squad')){const x=(u.alive?3+(win?2:0):0)+u.kills*2;gain[u.cls]=(gain[u.cls]||0)+x;}
+  const rows=Object.entries(gain).map(([k,x])=>{const S=C.cls[k],l0=S.lvl;S.xp+=x;while(S.lvl<MAXLVL&&S.xp>=XP_NEXT(S.lvl)){S.xp-=XP_NEXT(S.lvl);S.lvl++;}
+    return `<div class="xrow">${icon(CICON[k],28)}<span><b>${CLASSES[k].name}</b> +${x} XP${S.lvl>l0?` · <b style="color:#3a7a2a">LEVEL ${S.lvl}!</b>`:''}</span></div>`;}).join('');
+  const kia=units.filter(u=>u.team==='squad'&&!u.alive).map(u=>u.name);
+  let tutMsg='';
+  if(m.tut){if(win){const T=TUTS[m.tut-1];C.cls[T.unlock].on=true;C.tut=m.tut+1;tutMsg=`<p class="unlock">${icon(CICON[T.unlock],36)} <b>${CLASSES[T.unlock].name.toUpperCase()} UNLOCKED</b></p>`;
+      if(C.tut<=3)C.missions.push(tutMission(C.tut));else{C.tut=4;C.missions.push({id:C.mid++,type:'assault',setting:'flanders',region:'flanders',place:'Saint-Aubert Ridge',lat:50.75,lon:3.0,expires:C.day+12,reward:{supplies:60,salvage:3},first:true});C.nextMission=C.day+4;tutMsg+='<p class="small">Training complete. The real war starts now.</p>';}}
+    else{C.missions.push(m);tutMsg='<p class="small">Try the training again from the war map.</p>';}}
+  hideCoach();coachStep=null;
+  addLog(`${win?'Victory':'Defeat'} at ${m.place}.`);inMission=false;CUR=null;DEPLOY=null;globeDirty=true;saveCamp();
   playTheme(win?'victory':'harrow');
-  showOverlay(`<div class="stamp">DEBRIEF · ${win?'OBJECTIVE TAKEN':'SECTION LOST'}</div><h2>${esc(m.place)}</h2>
-    <p>${win?'The spire falls silent. For one night the guns of both old armies are turned the same way.':'No word came back from the section. The Harrow light still burns.'}</p>
-    <p class="small">Turns ${turn} · Harrow destroyed ${stats.kills} · shots ${stats.shots}, hit ${stats.shots?Math.round(stats.hits/stats.shots*100):0}%</p>
-    ${out.map(t=>`<p class="small">${t}</p>`).join('')}<ul>${rows.join('')}</ul>
-    <button onclick="hideOverlay();showView('globe');buildBaseScene()">Back to the war map</button>`);
+  showOverlay(`<div class="stamp">${win?'VICTORY':'DEFEAT'}</div><h2>${esc(m.place)}</h2>
+    <p class="small">Dread in ${R.name} ${win?'falls':'rises'}.${kia.length?` Fallen: ${kia.join(', ')}.`:''}</p>
+    <div class="loot"><span>⛁ +${sup}<small>supplies</small></span><span>◆ +${salv}<small>salvage</small></span></div>${tutMsg}${rows}
+    <div style="display:flex;gap:8px;margin-top:10px"><button style="flex:1" onclick="hideOverlay();buildBaseScene();showView('base')">UPGRADES</button><button style="flex:1" onclick="hideOverlay();buildBaseScene();showView('globe')">WAR MAP</button></div>`);
 }
+// ---- tap-and-hold tooltips (hover on desktop) ----
+let tipT=0,holdT=0,held=false;
+function showTip(t){const el=$('tip');if(!t||!t.dataset.tip){el.style.display='none';return;}
+  el.innerHTML=`<b>${t.dataset.tip}</b>${t.dataset.desc||''}`;el.style.display='block';
+  const r=t.getBoundingClientRect();let x=r.left+r.width/2-el.offsetWidth/2,y=r.top-el.offsetHeight-8;
+  if(y<4)y=r.bottom+8;x=Math.max(4,Math.min(window.innerWidth-el.offsetWidth-4,x));
+  el.style.left=x+'px';el.style.top=y+'px';clearTimeout(tipT);if(TOUCH)tipT=setTimeout(()=>el.style.display='none',2200);}
+document.addEventListener('mouseover',e=>{if(TOUCH)return;const t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t);else $('tip').style.display='none';});
+document.addEventListener('touchstart',e=>{TOUCH=true;document.body.classList.add('touch');const t=e.target.closest&&e.target.closest('[data-tip]');held=false;clearTimeout(holdT);if(!t)return;
+  holdT=setTimeout(()=>{held=true;showTip(t);try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}},430);},{passive:true});
+document.addEventListener('touchmove',()=>clearTimeout(holdT),{passive:true});
+document.addEventListener('touchend',()=>clearTimeout(holdT),{passive:true});
+document.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault();}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip]'))e.preventDefault();});
 // ---- input glue ----
 function stratKey(e){const k=e.key.toLowerCase();
-  if(k==='g'){showView('globe');return true;}if(k==='b'){showView('base');return true;}
+  if(k==='g'){showView('globe');return true;}if(k==='b'||k==='u'){showView('base');return true;}
   if(k===' '&&VIEW==='globe'){e.preventDefault();toggleTime();return true;}
   if(['m','n','p','v'].includes(k))return false;return true;}
 function stratClick(e){
   if(VIEW==='globe'){const p=pickStrat(e,pins,gcam);if(!p)return;
-    if(p.mission)openBriefing(p.mission.id);else if(p.hq)showView('base');else if(p.region){faceGlobe(p.region.lat,p.region.lon);gDistGoal=Math.min(gDistGoal,9);}}
+    if(p.mission)openBriefing(p.mission.id);else if(p.hq)showView('base');else if(p.region){faceGlobe(p.region.lat,p.region.lon);gDistGoal=Math.min(gDistGoal,9);gHover=p;}}
   else if(VIEW==='base'){const p=pickStrat(e,baseRoot,bcam);if(p&&p.room)selectRoom(p.room.id);}}
 function stratHover(e){if(VIEW==='globe'){const p=pickStrat(e,pins,gcam);gHover=p;cv.style.cursor=p&&(p.mission||p.hq||p.region)?'pointer':'';}
   else if(VIEW==='base'){const p=pickStrat(e,baseRoot,bcam);bHover=p&&p.room;cv.style.cursor=bHover?'pointer':'';}}
@@ -2354,11 +2346,11 @@ function stratDrag(dx,dy){if(VIEW==='globe')globeDrag(dx,dy);else{const s=2*bzoo
 function stratWheel(d){if(VIEW==='globe')gDistGoal=Math.max(6.6,Math.min(30,gDistGoal*(d>0?1.1:0.9)));else bzoomGoal=Math.max(3,Math.min(12,bzoomGoal*(d>0?1.1:0.9)));}
 function stratFrame(now,dt){if(!CAMP)return;tickTime(dt);if(VIEW==='globe')renderGlobe(now,dt);else renderBase(now,dt);}
 function intro(){
-  showOverlay(`<div class="stamp">MOST SECRET · PICARDY, SPRING 1917</div><h2>HARROW 1917</h2>
-    <p>Eighteen months ago the cylinders fell on Flanders, Galicia and Mesopotamia. From them rose the <b>Harrow</b>: tripod <b>Walkers</b> with heat-rays, floating <b>Lanterns</b> that watch and mark, and the <b>Hollowed</b>, soldiers of every army returned with brass masks and no will of their own.</p>
-    <p>The old enemies now share a trench. From the cellars under <b>Ferme Haute</b> you command a mixed section of British, French and German volunteers. Answer Harrow contacts on the <b>war map</b>, bring back brass and specimens, and turn them into research, kit and better-trained soldiers in the <b>base</b>.</p>
-    <p class="small">G war map · B base · Space advances time on the map · M music · N sound · V cycle themes. Progress saves in this browser.</p>
-    <button onclick="hideOverlay();musicStart();try{sfxInit();sfxBus();voxInit()}catch(e){};showView('globe')">To the war map</button>`);
+  showOverlay(`<div class="stamp">PICARDY · SPRING 1917</div><h2>HARROW 1917</h2>
+    <p>The cylinders fell. The <b>Harrow</b> walk the front on tripods, and the soldiers they take come back masked and hollow.</p>
+    <p>Pick a contact on the <b>war map</b>, choose <b>4 classes</b>, and fight. Classes level up as you play them. Spend the loot on <b>class upgrades</b>.</p>
+    <p class="small">Tap to act. Hold any button for details. Progress saves in this browser.</p>
+    <button style="width:100%" onclick="hideOverlay();musicStart();try{sfxInit();sfxBus();voxInit()}catch(e){};showView('globe')">TO THE WAR MAP</button>`);
 }
 
 // expose for testing
@@ -2397,12 +2389,13 @@ cv.addEventListener('touchend',e=>{e.preventDefault();
     tapStart=null;pinch=null;}},{passive:false});
 function touchKey(k){document.dispatchEvent(new KeyboardEvent('keydown',{key:k}));}
 function touchZoom(f){zoomBy(f);}
+function touchSecond(){showView(VIEW==='base'?'globe':'base');}
 function touchMain(){if(VIEW==='globe')toggleTime();else if(VIEW==='base')showView('globe');else endPlayerTurn();updateTouchbar();}
-function updateTouchbar(){const tp=$('top'),sb=$('squadbar');if(tp&&sb)sb.style.top=(document.body.classList.contains('fullmap')?tp.offsetHeight+8:8)+'px';const b=$('tbmain');if(!b)return;b.textContent=VIEW==='globe'?(timeRun?'❚❚ PAUSE':'▶ TIME'):VIEW==='base'?'WAR MAP':'END TURN';
+function updateTouchbar(){updateChrome();return;const tp=$('top'),sb=$('squadbar');if(tp&&sb)sb.style.top=(document.body.classList.contains('fullmap')?tp.offsetHeight+8:8)+'px';const b=$('tbmain');if(!b)return;b.textContent=VIEW==='globe'?(timeRun?'❚❚ PAUSE':'▶ TIME'):VIEW==='base'?'WAR MAP':'END TURN';const b2=$('tb2');if(b2){b2.style.display=VIEW==='globe'?'':'none';b2.textContent='UPGRADES';}
   for(const x of document.querySelectorAll('#touchbar button:not(.wide)'))x.style.display=(VIEW==='tactical'||x.textContent==='+'||x.textContent==='−')?'':'none';}
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 cv.addEventListener('wheel',e=>{e.preventDefault();if(VIEW!=='tactical'){stratWheel(e.deltaY);return;}userZoom=camZoomGoal=Math.max(3.5,Math.min(14,userZoom*(e.deltaY>0?1.12:0.89)));},{passive:false});
-CAMP=loadCamp();buildBaseScene();newGame();faceGlobe(46,14);gYaw=gYawGoal;gPitch=gPitchGoal;showView('globe');intro();requestAnimationFrame(frame);
+CAMP=loadCamp();document.body.classList.add('fullmap');buildBaseScene();newGame();faceGlobe(46,14);gYaw=gYawGoal;gPitch=gPitchGoal;showView('globe');updateChrome();intro();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
