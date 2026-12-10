@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0f0d0a">
 <title>HARROW 1917 (working title)</title>
 <style>
   :root{--ink:#e9dfc3;--dim:#a99f84;--panel:#1d1912;--edge:#4a3f2c;--accent:#d9a94a;--red:#e0603a;--blue:#7fb2e8}
@@ -58,6 +60,43 @@
   #overlay ul{padding-left:20px;margin:6px 0}
   #overlay button{background:#3b2a1a;color:#e9dfc3;font-size:15px;padding:8px 18px;margin-top:12px;text-align:center}
   .small{font-size:12px;color:#5a4a33}
+  #c{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #ring{position:absolute;display:none;gap:3px;align-items:center;transform:translate(-50%,-100%);pointer-events:auto;line-height:1;z-index:2}
+  @media (max-width:760px){#ring button{width:34px!important;height:34px!important}#ring .badge{height:34px!important;font-size:9px!important}}
+  #ring button{width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(29,25,18,.88);border:1px solid var(--edge)}
+  #ring button.on{border-color:var(--accent);background:rgba(70,56,28,.95)}
+  #ring .badge{display:flex;align-items:center;gap:3px;background:rgba(18,14,10,.9);border:1px solid var(--accent);padding:2px 5px 2px 2px;font:10px monospace;color:var(--accent);height:38px;margin-right:3px}
+  #ring .badge span{display:flex;flex-direction:column;line-height:1.2}
+  #touchbar{position:absolute;left:6px;bottom:6px;display:none;gap:6px;line-height:1}
+  #touchbar button{width:44px;height:44px;padding:0;text-align:center;font:bold 18px monospace;background:rgba(29,25,18,.85);border:1px solid var(--edge);color:var(--ink)}
+  #touchbar button.wide{width:auto;padding:0 12px;font-size:13px;background:rgba(59,42,26,.92);border-color:var(--accent)}
+  body.touch #touchbar{display:flex}
+  body.touch #camhelp{display:none}
+  @media (max-width:760px) and (orientation:portrait){
+    body{display:block}
+    #app{padding:4px;gap:4px}
+    #top{flex-wrap:wrap;gap:4px;padding:4px 6px}
+    #top h1{font-size:14px;letter-spacing:2px}
+    #top button{padding:2px 5px!important;font-size:11px!important;margin-right:2px!important}
+    #objective{order:3;width:100%;font-size:12px}
+    #main{flex-direction:column;gap:4px}
+    #side{width:100%}
+    #log{height:80px}
+    #overlay{align-items:flex-start;overflow-y:auto}
+    #overlay .doc{max-width:96vw;margin:2vh auto;padding:14px 16px;font-size:14px}
+    #overlay h2{letter-spacing:2px;font-size:20px}
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    #top button{padding:2px 5px!important;font-size:11px!important;margin-right:2px!important}
+    #objective{font-size:12px}
+    #ring button{width:32px;height:32px}#ring .badge{height:32px}
+    #app{padding:3px;gap:3px}
+    #top{padding:2px 6px}#top h1{font-size:13px}
+    #side{width:250px;max-height:calc(100vh - 44px);overflow-y:auto}
+    #stratside{max-height:none}
+    #overlay{align-items:flex-start;overflow-y:auto}
+    #overlay .doc{margin:2vh auto;padding:12px 18px;font-size:13px}
+  }
   #stratside .small{color:var(--text)}
   #stratside{max-height:calc(100vh - 70px);overflow-y:auto}
   .sb{padding:3px 8px;font:12px monospace;margin:2px 0}
@@ -74,7 +113,7 @@
 <div id="app">
   <div id="top"><h1>HARROW&nbsp;1917</h1><span id="objective"></span><span><button id="globebtn" onclick="showView('globe')" style="padding:3px 8px;font:12px monospace;margin-right:4px">GLOBE (G)</button><button id="basebtn" onclick="showView('base')" style="padding:3px 8px;font:12px monospace;margin-right:10px">BASE (B)</button><button id="musicbtn" onclick="toggleMusic()" style="padding:3px 8px;font:12px monospace;margin-right:6px">♪ MUSIC OFF (M)</button><button id="sfxbtn" onclick="toggleSfx()" style="padding:3px 8px;font:12px monospace;margin-right:10px">SFX ON (N)</button><span id="turninfo"></span></span></div>
   <div id="main">
-    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
+    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="ring"></div><div id="touchbar"><button onclick="touchKey('q')" title="Rotate">⟲</button><button onclick="touchKey('e')" title="Rotate">⟳</button><button onclick="touchZoom(0.8)">+</button><button onclick="touchZoom(1.25)">−</button><button id="tbmain" class="wide" onclick="touchMain()">END TURN</button></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
     <div id="side"><div id="stratside" style="display:none;flex-direction:column;gap:6px"></div><div id="tacside" style="display:flex;flex-direction:column;gap:6px">
       <div class="box"><h3>Section</h3><div id="squad"></div></div>
       <div class="box"><h3 id="selname">Orders</h3><div id="loadout"></div><div id="acts"></div></div>
@@ -532,11 +571,11 @@ function startPlayerTurn(first){
   }
   mode='move';
   if(!sel||!sel.alive)sel=squadAlive()[0];
-  if(sel&&!first)focusOn(sel.x,sel.y);
+  if(sel)focusOn(sel.x,sel.y);
   banner(first?'OPERATION BEGINS':'YOUR TURN');if(!first)sfx('turn');
   updateUI();
   busy=true;
-  checkActivations().then(()=>{busy=false;updateUI();});
+  checkActivations().then(()=>{busy=false;if(sel&&sel.alive)focusOn(sel.x,sel.y);updateUI();});
 }
 async function endPlayerTurn(){
   if(busy||phase!=='player'||over)return;
@@ -655,10 +694,12 @@ cv.addEventListener('click',e=>{
     if(!targetsFor(sel).includes(u)){addFloat(sel,'NO LINE OF FIRE','#e88a6a');return;}
     if(TARGET_MODES.includes(mode)){const m=sel,k=mode;doAction(()=>shootAction(m,u,k));return;}
     if(sel.ammo<=0){addFloat(sel,'EMPTY: RELOAD (4)','#ffd36b');return;}
+    if(TOUCH&&(!hover||hover.x!==x||hover.y!==y)){hover={x,y};updateInfo();addFloat(u,`TAP AGAIN TO FIRE ${hitInfo(sel,u).chance}%`,'#ffd36b');return;}
     const m=sel;doAction(()=>shootAction(m,u,'shoot'));return;}
   if(mode!=='move'){setMode('move');return;}
   if(sel.ap<2)return;
   const r=getRange();if(!r||r.d[y][x]===Infinity||!canEnd(sel,x,y)||(x===sel.x&&y===sel.y)||u)return;
+  if(TOUCH&&(!hover||hover.x!==x||hover.y!==y)){hover={x,y};updateInfo();addFloat(sel,'TAP AGAIN TO MOVE','#9fc3ff');return;}
   const path=pathTo(r,x,y),m=sel;
   say(m,'move',true);doAction(async()=>{m.ap=1;m.hunker=false;await moveUnit(m,path);});
 });
@@ -687,6 +728,11 @@ $('squad').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c|
 // ---- pixel icons ----
 const PAL={k:'#1a140e',w:'#9a6532',s:'#b9bdc2',d:'#55595e',y:'#ffd36b',r:'#d8402e',g:'#76863e',b:'#5f9cff',W:'#f2ecd8',o:'#e07a2c'};
 const ICONS={
+ c_soldier:["............", "............", "....gggg....", "...gggggg...", "..gggggggg..", "gggggggggggg", "gggggggggggg", "....kWWk....", "....WWWW....", "....kWWk....", ".....WW.....", "............"],
+ c_scout:["............", "............", "..ddd..ddd..", ".dsssddsssd.", ".dsssddsssd.", ".dkkkddkkkd.", ".dkkkddkkkd.", ".dbbbddbbbd.", ".dbbbd.dbbbd", "..ddd...ddd.", "............", "............"],
+ c_medic:["............", "...WWWWWW...", "..WWWrrWWW..", ".WWWWrrWWWW.", ".WWWWrrWWWW.", ".WrrrrrrrrW.", ".WrrrrrrrrW.", ".WWWWrrWWWW.", ".WWWWrrWWWW.", "..WWWrrWWW..", "...WWWWWW...", "............"],
+ c_engineer:["............", ".....ww.....", "....wwww....", ".....ww.....", ".....ww.....", "....ssss....", "...ssssss...", "...ssssss...", "...ssssss...", "....ssss....", ".....ss.....", "............"],
+ c_sniper:["............", "....dddd....", "..dd.rr.dd..", ".d...rr...d.", ".d...rr...d.", "drrrr..rrrrd", "drrrr..rrrrd", ".d...rr...d.", ".d...rr...d.", "..dd.rr.dd..", "....dddd....", "............"],
  rifle:["............","............","............","............","dsssssssd...","kkkkkkwwwwww",".....kw.wwww","......k...ww","...........w","............","............","............"],
  lewis:["............","....ddd.....","...dsssd....","....ddd.....","ssssdddddww.","kkkkkdddwwww","......d..www","......d...ww",".....d.d....","............","............","............"],
  revolver:["............","............","............","..ssssssd...","..kkkkdddd..","......ddw...",".....dwww...",".....www....","....www.....","............","............","............"],
@@ -1213,7 +1259,9 @@ const camT=new THREE.Vector3(0,0,3),camGoal=new THREE.Vector3(0,0,3);
 const wx=x=>x-W/2+0.5,wz=y=>y-H/2+0.5;
 const tileTop=(x,y)=>map[y][x]==='T'?-0.55:0;
 function resize(){
-  VW=Math.max(480,window.innerWidth-380);VH=Math.max(420,window.innerHeight-80);
+  const narrow=window.innerWidth<=760&&window.innerHeight>window.innerWidth;
+  if(narrow){VW=window.innerWidth-12;VH=Math.round(Math.min(window.innerHeight*0.6,VW*1.3));}
+  else{const sd=$('side'),sw=sd?sd.offsetWidth:330,th=$('top')?$('top').offsetHeight:40;VW=Math.max(300,window.innerWidth-sw-30);VH=Math.max(240,window.innerHeight-th-26);}
   LW=Math.floor(VW/PX);LH=Math.floor(VH/PX);VW=LW*PX;VH=LH*PX;
   renderer.setSize(VW,VH,false);cv.style.width=VW+'px';cv.style.height=VH+'px';
   rt.setSize(LW,LH);postMat.uniforms.res.value.set(LW,LH);
@@ -1624,11 +1672,28 @@ function tileFromEvent(e){
   return {x:-1,y:-1};
 }
 
+const CICON={soldier:'c_soldier',scout:'c_scout',medic:'c_medic',engineer:'c_engineer',sniper:'c_sniper'};
+let ringKey='';
+function updateRing(){
+  const el=$('ring');if(!el)return;const u=sel;
+  const show=VIEW==='tactical'&&u&&u.alive&&u.team==='squad'&&u.ap>0&&phase==='player'&&!busy&&!over&&$('overlay').style.display==='none'&&u.mesh;
+  if(!show){if(el.style.display!=='none'){el.style.display='none';ringKey='';}return;}
+  const key=[u.id,u.ap,mode,u.ammo,u.charges,targetsFor(u).length].join('|');
+  if(key!==ringKey){ringKey=key;
+    const b=(act,ic,title,on)=>`<button class="${on?'on':''}" ${canDo(act)?'':'disabled'} title="${title}" onclick="event.stopPropagation();order('${act}')">${icon(ic,24)}</button>`;
+    const rank=(u.name.split(' ')[0]||'').toUpperCase();
+    el.innerHTML=`<div class="badge" title="${u.label}">${icon(CICON[u.type]||'c_soldier',24)}<span><b>${u.label.toUpperCase()}</b>${rank} · ${u.ap===2?'MOVE':'ATTACK'}</span></div>`+
+      (u.ammo<=0?b('reload','reload','Reload (empty)',false):b('shoot',WICON[u.weapon]||'rifle','Fire '+WEAPONS[u.weapon].name,mode==='shoot'))+
+      b('overwatch','eye','Overwatch',false)+b('hunker','shield','Hunker down',false)+b('reload','reload','Reload',false)+
+      b('ability',AICON[u.ability]||'cross',ABILITIES[u.ability].name+(u.charges?' ×'+u.charges:''),mode===u.ability);
+    el.style.display='flex';}
+  const [x,y]=proj(headPos(u)),hw=el.offsetWidth/2+2;el.style.left=Math.max(hw,Math.min(VW-hw,x))+'px';el.style.top=Math.max(48,y-14)+'px';
+}
 let lastT=performance.now();
 function frame(now){
   const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
-  if(VIEW!=='tactical')stratFrame(now,dt);
-  else if(map&&tiles){updateCam(dt);updateFog();updateUnits(now,dt);updateOverlays(now);updateEffects(now);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawHud(now);}
+  if(VIEW!=='tactical'){stratFrame(now,dt);updateRing();}
+  else if(map&&tiles){updateRing();updateCam(dt);updateFog();updateUnits(now,dt);updateOverlays(now);updateEffects(now);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawHud(now);}
   requestAnimationFrame(frame);
 }
 
@@ -1897,7 +1962,7 @@ function advanceDay(){
   saveCamp();return ev;
 }
 let timeRun=false,timeAcc=0;
-function toggleTime(force){timeRun=force!==undefined?force:!timeRun;if(CAMP.over)timeRun=false;renderStrat();}
+function toggleTime(force){timeRun=force!==undefined?force:!timeRun;if(CAMP.over)timeRun=false;renderStrat();if(typeof updateTouchbar==='function')updateTouchbar();}
 function tickTime(dt){
   if(!timeRun)return;timeAcc+=dt;if(timeAcc<0.22)return;timeAcc=0;
   const ev=advanceDay();
@@ -2107,7 +2172,7 @@ function showView(v){
   if(v==='globe'){playTheme('globe');$('objective').textContent='War map';$('turninfo').textContent=dateStr(CAMP.day);}
   if(v==='base'){timeRun=false;playTheme('base');updateBaseFigures();$('objective').textContent='Ferme Haute HQ';$('turninfo').textContent=dateStr(CAMP.day);}
   for(const [id,on] of [['globebtn',v==='globe'],['basebtn',v==='base']]){const b=$(id);if(b){b.style.background=on?'#6b5a2e':'';b.disabled=inMission;}}
-  renderStrat();
+  renderStrat();updateTouchbar();setTimeout(resize,0);
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function pips(n,max=5){let s='';for(let i=0;i<max;i++)s+=`<i style="display:inline-block;width:7px;height:7px;margin-right:1px;background:${i<n?['#7fbf6a','#b8c060','#e0b050','#e08040','#d85030'][Math.min(4,n-1)]:'#3a332a'}"></i>`;return s;}
@@ -2255,7 +2320,7 @@ window.GAME={get state(){return {map,units,pods,turn,phase,sel,mode,busy,over,vi
   selectUnit:u=>{sel=u;mode='move';rangeCache=null;},get camp(){return CAMP;},showView,openBriefing,deploy,advanceDay,debrief,selectRoom,toggleTime};
 let drag=null,dragMoved=false;
 cv.addEventListener('mousedown',e=>{drag={x:e.clientX,y:e.clientY,moved:false};dragMoved=false;});
-window.addEventListener('mousemove',e=>{
+function dragMove(e){
   if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.moved&&Math.hypot(dx,dy)<6)return;
   drag.moved=true;cv.style.cursor='grabbing';drag.x=e.clientX;drag.y=e.clientY;
@@ -2264,8 +2329,32 @@ window.addEventListener('mousemove',e=>{
   camGoal.x+=-Math.cos(camYaw)*dx*s+(-Math.sin(camYaw))*dy*s/sp;
   camGoal.z+=Math.sin(camYaw)*dx*s+(-Math.cos(camYaw))*dy*s/sp;
   clampGoal();camT.copy(camGoal);
-});
+}
+window.addEventListener('mousemove',e=>{TOUCH=false;dragMove(e);});
 window.addEventListener('mouseup',()=>{if(drag){dragMoved=drag.moved;drag=null;cv.style.cursor='';}});
+// ---- touch: one finger pans (tap = click), two fingers pinch-zoom ----
+let TOUCH=false,pinch=null,tapStart=null;
+const tdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+function zoomBy(f){if(VIEW!=='tactical'){stratWheel(f>1?1:-1);return;}userZoom=camZoomGoal=Math.max(3.5,Math.min(14,userZoom*f));}
+cv.addEventListener('touchstart',e=>{TOUCH=true;document.body.classList.add('touch');
+  if(e.touches.length===1){const t=e.touches[0];drag={x:t.clientX,y:t.clientY,moved:false};tapStart={x:t.clientX,y:t.clientY,time:performance.now()};dragMoved=false;pinch=null;}
+  else if(e.touches.length===2){pinch=tdist(e.touches);drag=null;tapStart=null;}
+  e.preventDefault();},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();
+  if(e.touches.length===2&&pinch){const d=tdist(e.touches);if(Math.abs(d-pinch)>12){zoomBy(d>pinch?0.92:1.09);pinch=d;}return;}
+  if(e.touches.length===1&&drag){const t=e.touches[0];dragMove({clientX:t.clientX,clientY:t.clientY});if(drag&&drag.moved)tapStart=null;}},{passive:false});
+cv.addEventListener('touchend',e=>{e.preventDefault();
+  if(e.touches.length===0){const wasTap=tapStart&&drag&&!drag.moved;drag=null;dragMoved=false;
+    if(wasTap){const ev=new MouseEvent('click',{clientX:tapStart.x,clientY:tapStart.y,bubbles:true});
+      if(VIEW!=='tactical')stratHover(ev);else{const t=tileFromEvent(ev);if(!inB(t.x,t.y))hover=null;}
+      cv.dispatchEvent(ev);}
+    tapStart=null;pinch=null;}},{passive:false});
+function touchKey(k){document.dispatchEvent(new KeyboardEvent('keydown',{key:k}));}
+function touchZoom(f){zoomBy(f);}
+function touchMain(){if(VIEW==='globe')toggleTime();else if(VIEW==='base')showView('globe');else endPlayerTurn();updateTouchbar();}
+function updateTouchbar(){const b=$('tbmain');if(!b)return;b.textContent=VIEW==='globe'?(timeRun?'❚❚ PAUSE':'▶ TIME'):VIEW==='base'?'WAR MAP':'END TURN';
+  for(const x of document.querySelectorAll('#touchbar button:not(.wide)'))x.style.display=(VIEW==='tactical'||x.textContent==='+'||x.textContent==='−')?'':'none';}
+if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 cv.addEventListener('wheel',e=>{e.preventDefault();if(VIEW!=='tactical'){stratWheel(e.deltaY);return;}userZoom=camZoomGoal=Math.max(3.5,Math.min(14,userZoom*(e.deltaY>0?1.12:0.89)));},{passive:false});
 CAMP=loadCamp();buildBaseScene();newGame();faceGlobe(46,14);gYaw=gYawGoal;gPitch=gPitchGoal;showView('globe');intro();requestAnimationFrame(frame);
 </script>
