@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HARROW 1917 (working title)</title>
+<style>
+  :root{--ink:#e9dfc3;--dim:#a99f84;--panel:#1d1912;--edge:#4a3f2c;--accent:#d9a94a;--red:#e0603a;--blue:#7fb2e8}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f0d0a;color:var(--ink);font:14px/1.35 Georgia,"Times New Roman",serif;display:flex;justify-content:center}
+  #app{display:flex;flex-direction:column;gap:6px;padding:8px}
+  #top{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--edge);padding:6px 10px}
+  #top h1{font-size:18px;margin:0;letter-spacing:3px;color:var(--accent)}
+  #turninfo{font-family:monospace;font-size:13px}
+  #main{display:flex;gap:8px;align-items:flex-start}
+  #wrap{position:relative;border:2px solid var(--edge);line-height:0}
+  canvas{display:block;cursor:crosshair}
+  #banner{position:absolute;left:0;right:0;top:40%;text-align:center;font:bold 28px Georgia;letter-spacing:6px;color:var(--accent);text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity .4s;line-height:1.2}
+  #side{width:330px;display:flex;flex-direction:column;gap:6px}
+  .box{background:var(--panel);border:1px solid var(--edge);padding:8px}
+  .box h3{margin:0 0 6px;font-size:12px;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+  .card{display:flex;gap:6px;align-items:center;padding:4px;border:1px solid transparent;cursor:pointer;margin-bottom:2px}
+  .card:hover{border-color:var(--edge)}
+  .card.sel{border-color:var(--accent);background:#2a2316}
+  .card.dead{opacity:.4;cursor:default;text-decoration:line-through}
+  .card .lt{width:22px;height:22px;border-radius:50%;background:#55583a;color:#f1e7c6;display:flex;align-items:center;justify-content:center;font:bold 12px monospace;flex:none}
+  .card .nm{flex:1;font-size:13px}
+  .card .sub{font-size:11px;color:var(--dim)}
+  .hp{display:inline-flex;gap:1px}.hp i{width:6px;height:8px;background:#7cc46a;display:inline-block}.hp i.x{background:#4a2a20}
+  .ap{font-family:monospace;color:var(--blue);font-size:12px}
+  #acts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  button{background:#2c261b;color:var(--ink);border:1px solid var(--edge);padding:6px;font:13px Georgia;cursor:pointer;text-align:left}
+  button:hover:not(:disabled){border-color:var(--accent)}
+  button:disabled{opacity:.35;cursor:default}
+  button.on{border-color:var(--accent);background:#3a2f1a}
+  button .k{font-family:monospace;color:var(--accent);margin-right:4px}
+  #endturn{grid-column:span 2;text-align:center;background:#3b2a1a}
+  #info{min-height:120px;font-size:12.5px}
+  #info table{width:100%;border-collapse:collapse}#info td{padding:1px 0}#info td.r{text-align:right;font-family:monospace}
+  .pos{color:#9fd18b}.neg{color:#e88a6a}
+  #log{height:150px;overflow:auto;font-size:12px;color:var(--dim)}
+  #log div{border-bottom:1px solid #2a241a;padding:2px 0}
+  #log .hit{color:#e9c57a}#log .bad{color:#e88a6a}#log .good{color:#9fd18b}
+  #overlay{position:fixed;inset:0;background:rgba(8,6,4,.86);display:flex;align-items:center;justify-content:center;z-index:5}
+  #overlay .doc{max-width:640px;background:#e8dcbc;color:#2a2116;padding:26px 32px;border:1px solid #7a6a48;box-shadow:0 0 40px #000;font-size:15px}
+  #overlay h2{margin:0 0 4px;letter-spacing:4px}
+  #overlay .stamp{display:inline-block;border:2px solid #8a2a1a;color:#8a2a1a;padding:2px 8px;transform:rotate(-4deg);font:bold 13px monospace;letter-spacing:2px;margin-bottom:10px}
+  #overlay ul{padding-left:20px;margin:6px 0}
+  #overlay button{background:#3b2a1a;color:#e9dfc3;font-size:15px;padding:8px 18px;margin-top:12px;text-align:center}
+  .small{font-size:12px;color:#5a4a33}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><h1>HARROW&nbsp;1917</h1><span id="objective"></span><span id="turninfo"></span></div>
+  <div id="main">
+    <div id="wrap"><canvas id="c" width="896" height="640"></canvas><div id="banner"></div></div>
+    <div id="side">
+      <div class="box"><h3>Section</h3><div id="squad"></div></div>
+      <div class="box"><h3 id="selname">Orders</h3><div id="acts"></div></div>
+      <div class="box" id="info"></div>
+      <div class="box"><h3>Field log</h3><div id="log"></div></div>
+    </div>
+  </div>
+</div>
+<div id="overlay"></div>
+<script>
+'use strict';
+// ====================================================================
+//  HARROW 1917 — original turn-based squad tactics prototype
+//  One mission: "Assault on Saint-Aubert Ridge"
+// ====================================================================
+const W=28,H=20,TS=32;
+// Legend: . mud  T trench  S sandbags  W ruined wall  x barbed wire
+//         o shell crater  t shattered tree  P Harrow signal spire  r rubble
+const MAP_SRC=[
+  "WWWW...tt.....WWWWW....t....",
+  "W..W..........W...W.........",
+  "W..........o..W.....S.PP..t.",
+  "WW.WW.........WW.WW...PP....",
+  "......S.......S....SSS......",
+  "TTTTTTTTTT...TTTTTTTTTTTTT..",
+  "SS.SSS.SS....SSS.SS.SSSS....",
+  "..x.xxxx...o.xxxxx..xxx.x...",
+  ".....o.......t.......o......",
+  "..o.....WWW.........o....t..",
+  ".t......W.....o.......S.....",
+  "......o.W..S........o..S....",
+  "...o..........t......o......",
+  ".......o..WW.........t...o..",
+  "xx.xxx.xxxx..x.xxxxx.xx.xxxx",
+  "..SS.SSSS.SSS..SSSS.SSS.SS..",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "....T......T.......T......T.",
+  "....T......T.......T......T.",
+  "ttt.T..ooo.T..WW...T..ttt.T.",
+];
+const TILES={
+  '.':{name:'Mud',pass:true,cost:1},
+  'T':{name:'Trench',pass:true,cost:1,trench:true},
+  'S':{name:'Sandbags',pass:false,cover:20,breakTo:'r'},
+  'W':{name:'Ruined wall',pass:false,cover:40,block:true},
+  'x':{name:'Barbed wire',pass:true,cost:3,breakTo:'.'},
+  'o':{name:'Shell crater',pass:true,cost:2,crater:true},
+  't':{name:'Shattered tree',pass:false,cover:20,breakTo:'r'},
+  'P':{name:'Harrow signal spire',pass:false,cover:40,block:true},
+  'r':{name:'Rubble',pass:true,cost:2},
+};
+const WEAPONS={
+  rifle:   {name:'Service rifle',dmg:[3,5],ammo:4,range:16,far:12,farPen:2,crit:10},
+  lewis:   {name:'Lewis gun',dmg:[4,6],ammo:4,range:14,near:5,nearBonus:10,far:9,farPen:3,crit:5},
+  carbine: {name:'Short rifle',dmg:[3,4],ammo:4,range:14,far:10,farPen:2,crit:10},
+  revolver:{name:'Revolver',dmg:[2,4],ammo:6,range:10,near:4,nearBonus:10,far:6,farPen:4,crit:15},
+  ashrifle:{name:'Ash-rifle',dmg:[2,4],ammo:3,range:14,far:10,farPen:3,crit:10},
+  glare:   {name:'Glare bolt',dmg:[2,3],ammo:99,range:12,crit:0},
+  heatbolt:{name:'Heat bolt',dmg:[3,5],ammo:99,range:14,crit:10},
+};
+const TYPES={
+  rifleman:{team:'squad',label:'Rifleman',hp:8,aim:68,mob:6,vision:8.5,weapon:'rifle',ability:'steady',letter:'R'},
+  gunner:  {team:'squad',label:'Lewis Gunner',hp:9,aim:62,mob:5,vision:8.5,weapon:'lewis',ability:'suppress',letter:'L'},
+  bomber:  {team:'squad',label:'Bomber',hp:8,aim:64,mob:6,vision:8.5,weapon:'carbine',ability:'bomb',charges:3,letter:'B'},
+  medic:   {team:'squad',label:'Stretcher-bearer',hp:7,aim:60,mob:7,vision:8.5,weapon:'revolver',ability:'dress',charges:3,letter:'M'},
+  hollowed:{team:'harrow',label:'Hollowed',hp:6,aim:55,mob:6,vision:8.5,weapon:'ashrifle'},
+  lantern: {team:'harrow',label:'Lantern',hp:4,aim:55,mob:8,vision:10,weapon:'glare',fly:true,defense:10},
+  walker:  {team:'harrow',label:'Harrow Walker',hp:16,armor:2,aim:62,mob:4,vision:11,weapon:'heatbolt',tall:true},
+};
+const ABILITIES={
+  steady:  {name:'Steady Aim',desc:'Full-turn aimed shot: +20 aim, +10 crit. Needs both actions.'},
+  suppress:{name:'Suppress',desc:'Pin a target: -30 aim on its shots; reaction burst if it moves. Uses 2 drums.'},
+  bomb:    {name:'Mills Bomb',desc:'Throw (range 8). 3-5 dmg in a 3x3 blast, ignores cover, shreds 1 armour, wrecks sandbags & wire.'},
+  dress:   {name:'Field Dressing',desc:'Heal an adjacent soldier (or self) for 4.'},
+};
+const BOMB_RANGE=8;
+const SQUAD=[
+  {type:'rifleman',x:5,y:16,name:'Sgt. Ada Whitcombe'},
+  {type:'gunner',  x:7,y:16,name:'Pte. Tom Okafor'},
+  {type:'bomber',  x:9,y:16,name:'Cpl. Henri Delacroix'},
+  {type:'rifleman',x:11,y:16,name:'Gefr. Emil Brandt'},
+  {type:'medic',   x:13,y:16,name:'Pte. Nell Garrity'},
+];
+const ENEMY_PODS=[
+  [['hollowed',3,7],['hollowed',11,7],['lantern',9,6]],
+  [['hollowed',1,2],['hollowed',5,4],['lantern',2,1]],
+  [['walker',19,2],['hollowed',16,5],['hollowed',23,5]],
+];
+
+// ---------------- state ----------------
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+let map,units,pods,turn,phase,sel,mode,explored,vis,evis,busy,effects,floaters,stats,hover,mapCanvas,mapDirty,uid,rangeCache,over;
+let SPEED=1;
+const DIRS8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const DIRS4=DIRS8.slice(0,4);
+const rnd=n=>Math.floor(Math.random()*n);
+const ri=(a,b)=>a+rnd(b-a+1);
+const inB=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+const grid=v=>Array.from({length:H},()=>Array(W).fill(v));
+const dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
+const cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
+const T=(x,y)=>TILES[map[y][x]];
+const unitAt=(x,y)=>units.find(u=>u.alive&&u.x===x&&u.y===y);
+const squadAlive=()=>units.filter(u=>u.team==='squad'&&u.alive);
+const harrowAlive=()=>units.filter(u=>u.team==='harrow'&&u.alive);
+function prand(x,y,i){let h=(x*374761393+y*668265263+i*362437)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;}
+
+function mk(type,x,y,extra={}){
+  const t=TYPES[type],w=WEAPONS[t.weapon];
+  return Object.assign({id:uid++,type,team:t.team,label:t.label,x,y,hp:t.hp,maxHp:t.hp,aim:t.aim,mob:t.mob,vision:t.vision,
+    weapon:t.weapon,ammo:w.ammo,maxAmmo:w.ammo,armor:t.armor||0,defense:t.defense||0,fly:!!t.fly,noCover:!!(t.fly||t.tall),
+    ability:t.ability,charges:t.charges||0,ap:2,alive:true,overwatch:false,hunker:false,seen:false,kills:0,name:t.label},extra);
+}
+
+function newGame(){
+  uid=1;over=false;
+  map=MAP_SRC.map(r=>r.padEnd(W,'.').slice(0,W).split(''));
+  units=[];pods=[];
+  SQUAD.forEach(s=>units.push(mk(s.type,s.x,s.y,{name:s.name})));
+  ENEMY_PODS.forEach((p,i)=>{const pod={id:i,active:false,alerted:false,members:[]};
+    p.forEach(m=>{const u=mk(m[0],m[1],m[2],{pod});pod.members.push(u);units.push(u);});pods.push(pod);});
+  turn=1;phase='player';sel=units[0];mode='move';explored=grid(false);busy=false;effects=[];floaters=[];
+  stats={shots:0,hits:0,kills:0,lost:0};hover=null;mapDirty=true;rangeCache=null;
+  $('log').innerHTML='';
+  refreshVision();
+  log('Section in the line. Objective: clear the Harrow from Saint-Aubert ridge.','good');
+  startPlayerTurn(true);
+}
+
+// ---------------- line of sight & vision ----------------
+function lineTiles(x0,y0,x1,y1){
+  const pts=[];let dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,err=dx+dy,x=x0,y=y0;
+  for(let g=0;g<200;g++){pts.push([x,y]);if(x===x1&&y===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx;}if(e2<=dx){err+=dx;y+=sy;}}
+  return pts;
+}
+function clearLine(x0,y0,x1,y1){
+  const p=lineTiles(x0,y0,x1,y1);
+  for(let i=1;i<p.length-1;i++){const [x,y]=p[i];if(!inB(x,y)||T(x,y).block)return false;}
+  return true;
+}
+// Units may "lean out" one tile from their position to see/shoot around corners.
+function los(ax,ay,bx,by){
+  if(clearLine(ax,ay,bx,by)||clearLine(bx,by,ax,ay))return true;
+  for(const [dx,dy] of DIRS4){const sx=ax+dx,sy=ay+dy;if(!inB(sx,sy)||T(sx,sy).block)continue;
+    if(clearLine(sx,sy,bx,by))return true;}
+  return false;
+}
+function computeVis(team){
+  const g=grid(false);
+  for(const u of units){
+    if(!u.alive||u.team!==team)continue;
+    if(team==='harrow'&&!u.pod.active)continue;
+    const r=u.vision;
+    for(let y=Math.max(0,Math.floor(u.y-r));y<=Math.min(H-1,Math.ceil(u.y+r));y++)
+      for(let x=Math.max(0,Math.floor(u.x-r));x<=Math.min(W-1,Math.ceil(u.x+r));x++){
+        if(g[y][x])continue;
+        if(dist(u.x,u.y,x,y)<=r&&los(u.x,u.y,x,y))g[y][x]=true;
+      }
+  }
+  return g;
+}
+function refreshVision(){
+  vis=computeVis('squad');
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(vis[y][x])explored[y][x]=true;
+  for(const u of units)if(u.team==='harrow'&&u.alive&&vis[u.y][u.x])u.seen=true;
+  evis=computeVis('harrow');
+  rangeCache=null;
+}
+
+// ---------------- movement ----------------
+const moveCost=(u,x,y)=>u.fly?1:T(x,y).cost;
+function canStep(u,x,y){if(!inB(x,y)||unitAt(x,y))return false;const t=T(x,y);return t.pass||(u.fly&&!t.block);}
+function canEnd(u,x,y){return inB(x,y)&&T(x,y).pass;}
+function reach(u,max){
+  const d=grid(Infinity),prev=grid(null);d[u.y][u.x]=0;const open=[[0,u.x,u.y]];
+  while(open.length){
+    let bi=0;for(let i=1;i<open.length;i++)if(open[i][0]<open[bi][0])bi=i;
+    const [cd,x,y]=open.splice(bi,1)[0];if(cd>d[y][x])continue;
+    for(const [dx,dy] of DIRS8){
+      const nx=x+dx,ny=y+dy;if(!canStep(u,nx,ny))continue;
+      const diag=dx&&dy;
+      if(diag){const a=T(nx,y),b=T(x,ny);if(a.block||b.block)continue;if(!u.fly&&(!a.pass||!b.pass))continue;}
+      const nd=cd+moveCost(u,nx,ny)*(diag?1.5:1);
+      if(nd<=max+1e-9&&nd<d[ny][nx]){d[ny][nx]=nd;prev[ny][nx]=[x,y];open.push([nd,nx,ny]);}
+    }
+  }
+  return {d,prev};
+}
+function pathTo(r,x,y){const p=[];let c=[x,y];while(c){p.unshift(c);c=r.prev[c[1]][c[0]];}return p;}
+function getRange(){
+  if(!sel||!sel.alive||sel.ap<=0)return null;
+  if(!rangeCache||rangeCache.id!==sel.id||rangeCache.ap!==sel.ap)rangeCache={id:sel.id,ap:sel.ap,r:reach(sel,sel.ap>=2?sel.mob*2:sel.mob)};
+  return rangeCache.r;
+}
+
+// ---------------- cover & hit chance ----------------
+function coverInfo(tx,ty,sx,sy){
+  const tt=T(tx,ty),ddx=sx-tx,ddy=sy-ty;
+  if(Math.max(Math.abs(ddx),Math.abs(ddy))<=1)return {v:0,why:'Point-blank'};
+  if(tt.trench){
+    if(T(sx,sy).trench&&(ddx===0||ddy===0)){
+      let ok=true;const stx=Math.sign(ddx),sty=Math.sign(ddy);
+      for(let x=tx+stx,y=ty+sty;x!==sx||y!==sy;x+=stx,y+=sty)if(!T(x,y).trench){ok=false;break;}
+      if(ok)return {v:0,why:'Enfiladed'};
+    }
+    return {v:40,why:'Trench'};
+  }
+  let best=0;
+  if(ddx!==0&&Math.abs(ddx)*2>=Math.abs(ddy)){const nx=tx+Math.sign(ddx);if(inB(nx,ty))best=Math.max(best,T(nx,ty).cover||0);}
+  if(ddy!==0&&Math.abs(ddy)*2>=Math.abs(ddx)){const ny=ty+Math.sign(ddy);if(inB(tx,ny))best=Math.max(best,T(tx,ny).cover||0);}
+  if(tt.crater&&best<20)return {v:20,why:'Shell crater'};
+  return {v:best,why:best===40?'Full cover':best===20?'Half cover':'Exposed'};
+}
+function hitInfo(sh,tg,sx=sh.x,sy=sh.y,opts={}){
+  const w=WEAPONS[sh.weapon],d=dist(sx,sy,tg.x,tg.y),parts=[['Aim',sh.aim]];
+  let cov={v:0,why:'Exposed'};if(!tg.noCover)cov=coverInfo(tg.x,tg.y,sx,sy);
+  if(cov.v){parts.push([cov.why+(tg.hunker?' (hunkered)':''),-(tg.hunker?cov.v*2:cov.v)]);}
+  else if(tg.hunker)parts.push(['Hunkered down',-15]);
+  if(tg.defense)parts.push(['Evasive',-tg.defense]);
+  if(w.near&&d<=w.near)parts.push(['Close range',w.nearBonus]);
+  if(w.far&&d>w.far)parts.push(['Long range',-Math.round((d-w.far)*w.farPen)]);
+  if(opts.reaction)parts.push(['Reaction shot',-15]);
+  if(opts.steady)parts.push(['Steady aim',20]);
+  if(sh.suppressedBy&&sh.suppressedBy.alive)parts.push(['Suppressed',-30]);
+  if(tg.markedBy&&tg.markedBy.alive)parts.push(['Marked by Lantern',15]);
+  const chance=Math.max(0,Math.min(100,parts.reduce((a,p)=>a+p[1],0)));
+  const flanked=!tg.noCover&&cov.v===0;
+  const crit=Math.max(0,w.crit+(flanked?35:0)+(opts.steady?10:0));
+  return {chance,parts,crit,flanked,cover:cov,dist:d};
+}
+function targetsFor(u){
+  const w=WEAPONS[u.weapon],tv=u.team==='squad'?vis:evis;
+  return units.filter(t=>t.alive&&t.team!==u.team&&tv[t.y][t.x]&&dist(u.x,u.y,t.x,t.y)<=w.range&&los(u.x,u.y,t.x,t.y));
+}
+
+// ---------------- combat ----------------
+function cpx(u){return [u.x*TS+TS/2,u.y*TS+TS/2];}
+function addFloat(u,text,color){const [x,y]=cpx(u);floaters.push({x,y:y-14,text,color:color||'#fff',t0:performance.now(),dur:1400*SPEED});}
+function applyDamage(u,dmg,opts={}){
+  if(!u.alive)return 0;
+  let d=dmg;if(u.armor&&!opts.pierce)d=Math.max(1,d-u.armor);
+  u.hp-=d;addFloat(u,(opts.crit?'CRIT ':'')+'-'+d,opts.crit?'#ffcf4a':'#ff7a5a');
+  if(u.team==='harrow'&&!u.pod.active)u.pod.alerted=true;
+  if(u.hp<=0){u.hp=0;u.alive=false;u.overwatch=false;
+    if(u.team==='squad'){stats.lost++;log(`${u.name} has been killed.`,'bad');}
+    else{stats.kills++;if(opts.by)opts.by.kills++;log(`${u.label} destroyed.`,'good');}
+    addFloat(u,u.team==='squad'?'KILLED':'DOWN','#fff');
+  }
+  return d;
+}
+async function fire(sh,tg,opts={}){
+  if(!sh.alive||!tg.alive||sh.ammo<=0)return;
+  const w=WEAPONS[sh.weapon],info=hitInfo(sh,tg,sh.x,sh.y,opts);
+  sh.ammo--;if(sh.team==='squad')stats.shots++;
+  const hit=rnd(100)<info.chance;
+  const [x0,y0]=cpx(sh);let [x1,y1]=cpx(tg);
+  if(!hit){x1+=(Math.random()-.5)*30;y1+=(Math.random()-.5)*30;}
+  effects.push({type:'tracer',x0,y0,x1,y1,color:sh.team==='squad'?'#ffe7a0':(sh.type==='walker'?'#ff6a2a':'#ffa64a'),t0:performance.now(),dur:350*SPEED});
+  await sleep(260);
+  if(hit){
+    if(sh.team==='squad')stats.hits++;
+    const crit=rnd(100)<info.crit;const dmg=ri(w.dmg[0],w.dmg[1])+(crit?2:0);
+    log(`${who(sh)} hits ${who(tg)} for ${tg.armor?Math.max(1,dmg-tg.armor):dmg}${crit?' (critical)':''} [${info.chance}%]`,sh.team==='squad'?'hit':'bad');
+    applyDamage(tg,dmg,{crit,by:sh});
+  }else{addFloat(tg,'MISSED','#cfc7b0');log(`${who(sh)} misses ${who(tg)} [${info.chance}%]`);}
+  await sleep(320);
+}
+const who=u=>u.team==='squad'?u.name.split(' ').slice(-1)[0]:u.label;
+
+async function throwBomb(u,tx,ty){
+  u.charges--;u.ap=0;u.hunker=false;
+  const [x0,y0]=cpx(u);
+  effects.push({type:'arc',x0,y0,x1:tx*TS+TS/2,y1:ty*TS+TS/2,t0:performance.now(),dur:450*SPEED});
+  await sleep(450);
+  effects.push({type:'boom',x:tx*TS+TS/2,y:ty*TS+TS/2,r:TS*1.6,t0:performance.now(),dur:600*SPEED});
+  log(`${who(u)} throws a Mills bomb.`);
+  for(let y=ty-1;y<=ty+1;y++)for(let x=tx-1;x<=tx+1;x++){
+    if(!inB(x,y))continue;
+    const b=T(x,y).breakTo;if(b){map[y][x]=b;mapDirty=true;}
+    const v=unitAt(x,y);if(v){const dmg=ri(3,5);log(`Blast hits ${who(v)} for ${dmg}.`,v.team==='squad'?'bad':'hit');applyDamage(v,dmg,{pierce:true,by:u});if(v.armor>0){v.armor--;addFloat(v,'ARMOUR SHRED','#ffcf4a');}}
+  }
+  await sleep(500);
+}
+async function dress(m,t){
+  m.charges--;m.ap--;const h=Math.min(4,t.maxHp-t.hp);t.hp+=h;addFloat(t,'+'+h,'#8fe07a');
+  log(`${who(m)} dresses ${who(t)}'s wounds (+${h}).`,'good');await sleep(300);
+}
+
+// ---------------- Harrow walker heat-ray ----------------
+function beamTiles(w,tx,ty){
+  const dx=tx-w.x,dy=ty-w.y,len=Math.hypot(dx,dy)||1;
+  const ex=Math.round(w.x+dx/len*14),ey=Math.round(w.y+dy/len*14);
+  const out=[];const pts=lineTiles(w.x,w.y,ex,ey);
+  for(let i=1;i<pts.length;i++){const [x,y]=pts[i];if(!inB(x,y)||T(x,y).block)break;out.push([x,y]);}
+  return out;
+}
+function beamSet(){const s=new Set();for(const u of units)if(u.alive&&u.charging)for(const [x,y] of u.charging.tiles)s.add(x+','+y);return s;}
+async function fireBeam(w){
+  const tiles=w.charging.tiles;w.charging=null;w.cool=1;
+  effects.push({type:'beam',w,tiles,t0:performance.now(),dur:900*SPEED});
+  log('The Walker fires its heat-ray!','bad');
+  await sleep(300);
+  for(const [x,y] of tiles){
+    const b=T(x,y).breakTo;if(b){map[y][x]=b;mapDirty=true;}
+    const v=unitAt(x,y);if(v&&v!==w){let dmg=ri(5,7);if(v.hunker)dmg=Math.ceil(dmg/2);log(`Heat-ray scorches ${who(v)} for ${v.armor?Math.max(1,dmg-v.armor):dmg}.`,v.team==='squad'?'bad':'hit');applyDamage(v,dmg,{by:w});}
+  }
+  await sleep(700);
+}
+
+// ---------------- Harrow AI ----------------
+function pickTile(u,maxCost,pref){
+  const r=reach(u,maxCost),beams=beamSet(),foes=units.filter(s=>s.alive&&s.team!==u.team),w=WEAPONS[u.weapon];
+  let best=null;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(r.d[y][x]===Infinity||!canEnd(u,x,y))continue;
+    if((x!==u.x||y!==u.y)&&unitAt(x,y))continue;
+    const defs=[];let off=0,near=99;
+    for(const s of foes){
+      const dd=dist(s.x,s.y,x,y);near=Math.min(near,dd);
+      if(dd>16)continue;
+      if(dd<=s.vision+1&&los(s.x,s.y,x,y))defs.push(u.noCover?0:coverInfo(x,y,s.x,s.y).v);
+      if(dd<=w.range&&los(x,y,s.x,s.y))off=Math.max(off,hitInfo(u,s,x,y).chance);
+    }
+    const def=defs.length?defs.reduce((a,b)=>a+b,0)/defs.length-20*defs.filter(c=>c===0).length:35;
+    let sc;
+    if(pref==='standoff')sc=-Math.abs(near-8)*5-defs.length*8+off*0.3;
+    else if(pref==='advance')sc=off*0.8-near*2;
+    else sc=def+off*0.6-(near>11?(near-11)*5:0);
+    if(beams.has(x+','+y))sc-=80;
+    sc+=Math.random()*4;
+    if(!best||sc>best.sc)best={x,y,sc};
+  }
+  if(!best||(best.x===u.x&&best.y===u.y))return null;
+  return {x:best.x,y:best.y,path:pathTo(r,best.x,best.y)};
+}
+function bestShot(u){
+  let best=null;const w=WEAPONS[u.weapon];
+  for(const t of targetsFor(u)){const info=hitInfo(u,t);const sc=info.chance+(info.flanked?15:0)+(t.hp<=w.dmg[1]?10:0);if(!best||sc>best.sc)best={t,info,sc};}
+  return best;
+}
+async function act(e){
+  if(e.type==='walker')return actWalker(e);
+  if(e.type==='lantern')return actLantern(e);
+  // Hollowed
+  if(e.ammo<=0){e.ammo=e.maxAmmo;e.ap--;addFloat(e,'RELOADING','#ccc');await sleep(300);}
+  let b=bestShot(e);
+  if(b&&(b.info.chance>=50||b.info.flanked)){await fire(e,b.t);return;}
+  if(e.ap>0){const t=pickTile(e,e.mob);if(t){e.ap--;await moveUnit(e,t.path);if(!e.alive)return;}}
+  if(e.ap<=0)return;
+  b=bestShot(e);
+  if(b&&b.info.chance>=20){await fire(e,b.t);return;}
+  if(e.ammo>0){e.overwatch=true;if(vis[e.y][e.x])addFloat(e,'OVERWATCH','#ffb36b');}
+}
+async function actLantern(e){
+  for(const s of units)if(s.markedBy===e)s.markedBy=null;
+  const ts=targetsFor(e).filter(t=>!t.markedBy||!t.markedBy.alive);
+  if(ts.length){
+    const t=ts.sort((a,b)=>coverInfo(b.x,b.y,e.x,e.y).v-coverInfo(a.x,a.y,e.x,e.y).v)[0];
+    t.markedBy=e;e.ap--;
+    const [x0,y0]=cpx(e),[x1,y1]=cpx(t);
+    effects.push({type:'tracer',x0,y0,x1,y1,color:'#fff38a',width:4,t0:performance.now(),dur:600*SPEED});
+    addFloat(t,'MARKED','#fff38a');log(`A Lantern marks ${who(t)} — Harrow fire against them is more accurate.`,'bad');
+    await sleep(500);
+  }
+  const mv=pickTile(e,e.mob,'standoff');
+  if(mv&&e.ap>0){e.ap--;await moveUnit(e,mv.path);if(!e.alive)return;}
+  if(e.ap>0){const b=bestShot(e);if(b)await fire(e,b.t);}
+}
+async function actWalker(e){
+  if(e.charging){await fireBeam(e);return;}
+  let ts=targetsFor(e).filter(t=>dist(e.x,e.y,t.x,t.y)<=13);
+  if(!ts.length){
+    const mv=pickTile(e,e.mob,'advance');if(mv){await moveUnit(e,mv.path);if(!e.alive)return;}
+    ts=targetsFor(e).filter(t=>dist(e.x,e.y,t.x,t.y)<=13);
+    if(!ts.length)return;
+  }
+  if(e.cool>0){e.cool--;const b=bestShot(e);if(b)await fire(e,b.t);return;}
+  let best=null;
+  for(const t of ts){const tiles=beamTiles(e,t.x,t.y);let sc=0;
+    for(const [x,y] of tiles){const v=unitAt(x,y);if(v)sc+=v.team==='squad'?1:-0.6;}
+    if(!best||sc>best.sc)best={tiles,sc};}
+  e.charging={tiles:best.tiles};
+  addFloat(e,'CHARGING HEAT-RAY','#ff6a2a');
+  log('The Walker is charging its heat-ray. Get out of the marked line!','bad');
+  await sleep(600);
+}
+
+// ---------------- moving units & reactions ----------------
+async function moveUnit(u,path,opts={}){
+  if(u.suppressedBy&&u.suppressedBy.alive&&!opts.noReact){
+    const g=u.suppressedBy;u.suppressedBy=null;addFloat(g,'SUPPRESSING FIRE','#ffd36b');
+    await fire(g,u,{reaction:true});if(!u.alive)return;
+  }
+  for(let i=1;i<path.length;i++){
+    u.x=path[i][0];u.y=path[i][1];refreshVision();
+    await sleep(u.team==='squad'||vis[u.y][u.x]?110:15);
+    if(opts.noReact)continue;
+    for(const r of units){
+      if(!r.alive||!r.overwatch||r.team===u.team)continue;
+      if(r.team==='harrow'&&!r.pod.active)continue;
+      const tv=r.team==='squad'?vis:evis;if(!tv[u.y][u.x])continue;
+      if(dist(r.x,r.y,u.x,u.y)>Math.min(r.vision,WEAPONS[r.weapon].range)||!los(r.x,r.y,u.x,u.y))continue;
+      r.overwatch=false;addFloat(r,'REACTION FIRE','#ffd36b');
+      await fire(r,u,{reaction:true});
+      if(!u.alive)return;
+    }
+  }
+}
+async function checkActivations(){
+  for(const p of pods){
+    if(p.active)continue;
+    const alive=p.members.filter(m=>m.alive);
+    if(!alive.length){p.active=true;continue;}
+    if(p.alerted||alive.some(m=>vis[m.y][m.x])){
+      p.active=true;refreshVision();
+      const names=[...new Set(alive.map(m=>m.label))].join(', ');
+      banner('CONTACT');log(`Contact! Harrow forces sighted: ${names}.`,'bad');
+      if(alive.some(m=>m.type==='walker'))log('A Walker. Heat-ray lines are telegraphed one turn ahead. Hunkering halves the burn.','bad');
+      await sleep(500);
+      if(phase==='player')for(const m of alive){const t=pickTile(m,m.mob,m.type==='lantern'?'standoff':undefined);if(t)await moveUnit(m,t.path,{noReact:true});}
+      refreshVision();
+    }
+  }
+}
+
+// ---------------- turn flow ----------------
+function startPlayerTurn(first){
+  phase='player';
+  for(const u of units){
+    if(u.team==='squad'&&u.alive){u.ap=2;u.overwatch=false;u.hunker=false;}
+    if(u.team==='harrow')u.suppressedBy=null;
+  }
+  mode='move';
+  if(!sel||!sel.alive)sel=squadAlive()[0];
+  banner(first?'OPERATION BEGINS':'YOUR TURN');
+  updateUI();
+  busy=true;
+  checkActivations().then(()=>{busy=false;updateUI();});
+}
+async function endPlayerTurn(){
+  if(busy||phase!=='player'||over)return;
+  busy=true;phase='enemy';mode='move';updateUI();
+  banner('HARROW ACTIVITY');await sleep(700);
+  await enemyTurn();
+  if(checkEnd())return;
+  turn++;busy=false;startPlayerTurn(false);
+}
+async function enemyTurn(){
+  for(const e of harrowAlive()){e.ap=2;e.overwatch=false;}
+  for(const p of pods){
+    if(p.active)continue;
+    if(p.members.some(m=>m.alive&&squadAlive().some(s=>dist(m.x,m.y,s.x,s.y)<=Math.min(m.vision,7)&&los(m.x,m.y,s.x,s.y)))){
+      p.active=true;log('A Harrow patrol has spotted the section!','bad');
+    }
+  }
+  refreshVision();
+  const rank=e=>e.charging?0:e.type==='lantern'?1:e.type==='hollowed'?2:3;
+  const order=harrowAlive().filter(e=>e.pod.active).sort((a,b)=>rank(a)-rank(b));
+  for(const e of order){
+    if(!e.alive)continue;
+    if(!squadAlive().length)return;
+    await act(e);refreshVision();updateUI();
+    await sleep(vis[e.y][e.x]?250:40);
+  }
+}
+function checkEnd(){
+  if(over)return true;
+  if(!squadAlive().length){gameOver(false);return true;}
+  if(!harrowAlive().length){gameOver(true);return true;}
+  return false;
+}
+async function doAction(fn){
+  if(busy||over)return;busy=true;
+  try{await fn();}catch(err){console.error(err);}
+  refreshVision();await checkActivations();
+  busy=false;
+  if(checkEnd())return;
+  if(sel&&(!sel.alive||sel.ap<=0)){mode='move';selectNext();}
+  updateUI();
+  if(!squadAlive().some(u=>u.ap>0))setTimeout(endPlayerTurn,500*SPEED);
+}
+function selectNext(){
+  const sq=squadAlive().filter(u=>u.ap>0);if(!sq.length)return;
+  const i=sq.indexOf(sel);sel=sq[(i+1)%sq.length];mode='move';rangeCache=null;
+}
+
+// ---------------- player orders ----------------
+function canDo(act){
+  const u=sel;if(!u||!u.alive||u.ap<=0||busy||phase!=='player'||over)return false;
+  switch(act){
+    case 'shoot':return u.ammo>0&&targetsFor(u).length>0;
+    case 'overwatch':return u.ammo>0;
+    case 'hunker':return true;
+    case 'reload':return u.ammo<u.maxAmmo;
+    case 'ability':
+      if(u.ability==='steady')return u.ap>=2&&u.ammo>0&&targetsFor(u).length>0;
+      if(u.ability==='suppress')return u.ammo>=2&&targetsFor(u).length>0;
+      if(u.ability==='bomb')return u.charges>0;
+      if(u.ability==='dress')return u.charges>0&&squadAlive().some(s=>cheb(s,u)<=1&&s.hp<s.maxHp);
+  }
+  return false;
+}
+function order(act){
+  if(!canDo(act))return;
+  const u=sel;
+  if(act==='shoot'){setMode(mode==='shoot'?'move':'shoot');return;}
+  if(act==='ability'){const m={steady:'steady',suppress:'suppress',bomb:'bomb',dress:'dress'}[u.ability];setMode(mode===m?'move':m);return;}
+  if(act==='overwatch')doAction(async()=>{u.ap=0;u.overwatch=true;addFloat(u,'OVERWATCH','#ffd36b');log(`${who(u)} is on overwatch.`);});
+  if(act==='hunker')doAction(async()=>{u.ap=0;u.hunker=true;addFloat(u,'HUNKERED','#9fc3ff');log(`${who(u)} hunkers down.`);});
+  if(act==='reload')doAction(async()=>{u.ap--;u.ammo=u.maxAmmo;addFloat(u,'RELOADED','#ccc');await sleep(200);});
+}
+async function shootAction(u,t,kind){
+  u.hunker=false;
+  if(kind==='suppress'){u.ap=0;u.ammo-=2;t.suppressedBy=u;
+    const [x0,y0]=cpx(u),[x1,y1]=cpx(t);
+    for(let i=0;i<4;i++){effects.push({type:'tracer',x0,y0,x1:x1+(Math.random()-.5)*36,y1:y1+(Math.random()-.5)*36,color:'#ffe7a0',t0:performance.now()+i*80,dur:300});}
+    addFloat(t,'SUPPRESSED','#ffd36b');log(`${who(u)} pins down the ${t.label} with the Lewis gun.`);await sleep(500);return;}
+  u.ap=0;await fire(u,t,{steady:kind==='steady'});
+}
+function setMode(m){mode=m;updateUI();}
+
+// ---------------- input ----------------
+function tileFromEvent(e){const r=cv.getBoundingClientRect();return {x:Math.floor((e.clientX-r.left)*cv.width/r.width/TS),y:Math.floor((e.clientY-r.top)*cv.height/r.height/TS)};}
+cv.addEventListener('mousemove',e=>{const t=tileFromEvent(e);if(!hover||hover.x!==t.x||hover.y!==t.y){hover=inB(t.x,t.y)?t:null;updateInfo();}});
+cv.addEventListener('mouseleave',()=>{hover=null;updateInfo();});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();setMode('move');});
+cv.addEventListener('click',e=>{
+  if(busy||phase!=='player'||over)return;
+  const {x,y}=tileFromEvent(e);if(!inB(x,y))return;
+  const u=unitAt(x,y);
+  if(u&&u.team==='squad'&&(mode==='move'||!sel||sel.ap<=0)){sel=u;mode='move';rangeCache=null;updateUI();return;}
+  if(!sel||!sel.alive||sel.ap<=0)return;
+  if(mode==='dress'){if(u&&u.team==='squad'&&cheb(sel,u)<=1&&u.hp<u.maxHp){const m=sel;doAction(()=>dress(m,u));}else setMode('move');return;}
+  if(mode==='bomb'){if(explored[y][x]&&dist(sel.x,sel.y,x,y)<=BOMB_RANGE){const m=sel;doAction(()=>throwBomb(m,x,y));}else setMode('move');return;}
+  if(mode==='shoot'||mode==='steady'||mode==='suppress'){
+    if(u&&u.team==='harrow'&&targetsFor(sel).includes(u)){const m=sel,k=mode;doAction(()=>shootAction(m,u,k));}else setMode('move');return;}
+  if(u&&u.team==='harrow'&&vis[y][x]){if(canDo('shoot'))setMode('shoot');return;}
+  const r=getRange();if(!r||r.d[y][x]===Infinity||!canEnd(sel,x,y)||(x===sel.x&&y===sel.y)||u)return;
+  const apCost=r.d[y][x]<=sel.mob+1e-9?1:2;if(apCost>sel.ap)return;
+  const path=pathTo(r,x,y),m=sel;
+  doAction(async()=>{m.ap-=apCost;m.hunker=false;await moveUnit(m,path);});
+});
+document.addEventListener('keydown',e=>{
+  if($('overlay').style.display!=='none')return;
+  const k=e.key;
+  if(k==='1')order('shoot');else if(k==='2')order('overwatch');else if(k==='3')order('hunker');
+  else if(k==='4')order('reload');else if(k==='5')order('ability');
+  else if(k==='Tab'){e.preventDefault();if(!busy&&phase==='player'){selectNext();updateUI();}}
+  else if(k==='Escape')setMode('move');
+  else if(k==='Enter'||k==='e'||k==='E')endPlayerTurn();
+});
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.act==='end')endPlayerTurn();else order(b.dataset.act);});
+$('squad').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c||busy||phase!=='player')return;
+  const u=units.find(v=>v.id==c.dataset.id);if(u&&u.alive){sel=u;mode='move';rangeCache=null;updateUI();}});
+
+// ---------------- UI ----------------
+function log(msg,cls){const d=document.createElement('div');d.textContent=`T${turn||1}: ${msg}`;if(cls)d.className=cls;$('log').prepend(d);}
+let bannerTimer;
+function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.style.opacity=0,1100*SPEED);}
+function hpPips(u){let s='';for(let i=0;i<u.maxHp;i++)s+=`<i class="${i<u.hp?'':'x'}"></i>`;return `<span class="hp">${s}</span>`;}
+function updateUI(){
+  rangeCache=null;
+  const seen=harrowAlive().filter(u=>vis[u.y][u.x]).length;
+  $('objective').textContent=`Assault: clear Saint-Aubert ridge — hostiles in sight: ${seen}`;
+  $('turninfo').textContent=`TURN ${turn} · ${phase==='player'?'YOUR MOVE':'HARROW MOVE'}`;
+  $('squad').innerHTML=units.filter(u=>u.team==='squad').map(u=>`
+    <div class="card ${u===sel?'sel':''} ${u.alive?'':'dead'}" data-id="${u.id}">
+      <div class="lt">${TYPES[u.type].letter}</div>
+      <div class="nm">${u.name}<div class="sub">${u.label} · ${hpPips(u)} · ammo ${u.ammo}/${u.maxAmmo}${u.charges?` · ${ABILITIES[u.ability].name.split(' ').pop().toLowerCase()} ${u.charges}`:''}${u.overwatch?' · <b>OW</b>':''}${u.hunker?' · <b>HK</b>':''}${u.markedBy&&u.markedBy.alive?' · <span class="neg">MARKED</span>':''}</div></div>
+      <div class="ap">${u.alive?'●'.repeat(u.ap)+'○'.repeat(2-u.ap):''}</div>
+    </div>`).join('');
+  const u=sel;
+  $('selname').textContent=u&&u.alive?`Orders — ${u.name}`:'Orders';
+  const ab=u?ABILITIES[u.ability]:null;
+  const btn=(act,key,label,on)=>`<button data-act="${act}" class="${on?'on':''}" ${canDo(act)?'':'disabled'}><span class="k">${key}</span>${label}</button>`;
+  $('acts').innerHTML=u?[
+    btn('shoot',1,`Fire ${WEAPONS[u.weapon].name}`,mode==='shoot'),
+    btn('overwatch',2,'Overwatch'),
+    btn('hunker',3,'Hunker down'),
+    btn('reload',4,'Reload'),
+    btn('ability',5,ab.name,['steady','suppress','bomb','dress'].includes(mode)),
+    `<button data-act="end" id="endturn" ${busy||phase!=='player'?'disabled':''}><span class="k">↵</span>End turn</button>`
+  ].join(''):'';
+  updateInfo();
+}
+function updateInfo(){
+  const el=$('info');let h='';
+  if(sel&&sel.alive&&mode!=='move'){
+    const desc={shoot:'Click a highlighted enemy to fire.',steady:ABILITIES.steady.desc+' Click a target.',suppress:ABILITIES.suppress.desc+' Click a target.',bomb:ABILITIES.bomb.desc+' Click a tile.',dress:ABILITIES.dress.desc+' Click a soldier.'}[mode];
+    h+=`<div style="color:var(--accent)">${desc} <span class="small" style="color:var(--dim)">(Esc / right-click to cancel)</span></div>`;
+  }
+  if(hover&&explored[hover.y][hover.x]){
+    const {x,y}=hover,t=T(x,y),u=unitAt(x,y);
+    h+=`<div><b>${t.name}</b>${t.trench?' — full cover from all sides except enfilade along the trench line':t.crater?' — half cover from all sides':t.cover?` — gives ${t.cover===40?'full':'half'} cover to adjacent tiles`:''}${t.cost>1?` · slow going (×${t.cost} move)`:''}</div>`;
+    if(u&&(u.team==='squad'||vis[y][x])){
+      h+=`<div style="margin-top:4px"><b>${u.team==='squad'?u.name:u.label}</b> — HP ${u.hp}/${u.maxHp}${u.armor?` · armour ${u.armor}`:''}${u.charging?' · <span class="neg">heat-ray charged</span>':''}</div>`;
+      if(u.team==='harrow'&&sel&&sel.alive){
+        const opts={steady:mode==='steady'};const inr=targetsFor(sel).includes(u);
+        const hi=hitInfo(sel,u,sel.x,sel.y,opts);
+        h+=`<div style="margin-top:4px">${inr?'':'<span class="neg">No line of fire / out of range</span><br>'}Shot from ${who(sel)}: <b style="font-size:15px">${hi.chance}%</b> · crit ${hi.crit}%${hi.flanked?' · <span class="pos">FLANKED</span>':''}</div><table>`+
+          hi.parts.map(p=>`<tr><td>${p[0]}</td><td class="r ${p[1]>=0?'pos':'neg'}">${p[1]>=0?'+':''}${p[1]}</td></tr>`).join('')+'</table>';
+      }
+      if(u.team==='squad'&&u.markedBy&&u.markedBy.alive)h+='<div class="neg">Marked: Harrow get +15 aim against this soldier.</div>';
+    }else if(sel&&sel.alive&&mode==='move'&&phase==='player'){
+      const r=getRange();
+      if(r&&r.d[y][x]<Infinity&&canEnd(sel,x,y))h+=`<div style="margin-top:4px">${r.d[y][x]<=sel.mob+1e-9?'<span style="color:var(--blue)">Move</span> (1 action)':'<span style="color:#e8c35a">Dash</span> (both actions)'}</div>`;
+    }
+  }else if(!h){
+    h='<div class="small" style="color:var(--dim)">Hover a tile or enemy for details. Click a tile to move (blue = 1 action, yellow = dash). Click an enemy, then click again to fire. Keys 1–5 for orders, Tab next soldier, Enter end turn.</div>';
+  }
+  el.innerHTML=h;
+}
+function gameOver(win){
+  over=true;busy=true;
+  const roster=units.filter(u=>u.team==='squad').map(u=>`<li>${u.name} (${u.label}) — ${u.alive?`returned, ${u.hp}/${u.maxHp} HP`:'<b>killed in action</b>'} · ${u.kills} kill${u.kills===1?'':'s'}</li>`).join('');
+  showOverlay(`<div class="stamp">${win?'OBJECTIVE TAKEN':'SECTION LOST'}</div>
+    <h2>${win?'Saint-Aubert Ridge is ours':'The ridge holds'}</h2>
+    <p>${win?'The signal spire falls silent. The Hollowed are gone from the ridge, and for one night the guns of both old armies are turned the same way.':'No word came back from the section. The Harrow light still burns over the ridge.'}</p>
+    <p>Turns: ${turn} · Hostiles destroyed: ${stats.kills} · Shots: ${stats.shots}, hit ${stats.shots?Math.round(stats.hits/stats.shots*100):0}% · Losses: ${stats.lost}</p>
+    <ul>${roster}</ul>
+    <button onclick="hideOverlay();newGame()">Fight again</button>`);
+}
+function showOverlay(html){const o=$('overlay');o.innerHTML=`<div class="doc">${html}</div>`;o.style.display='flex';}
+function hideOverlay(){$('overlay').style.display='none';}
+function briefing(){
+  showOverlay(`<div class="stamp">MOST SECRET · FLANDERS, SPRING 1917</div>
+    <h2>HARROW 1917</h2>
+    <p>Eighteen months ago the cylinders fell on Flanders. From them rose the <b>Harrow</b>: tripod <b>Walkers</b> with heat-rays, floating <b>Lanterns</b> that watch and mark, and the <b>Hollowed</b>, soldiers of every army taken from the trenches and returned with brass masks and no will of their own.</p>
+    <p>The old enemies now share a trench. Your mixed section of British, French and German volunteers must take back <b>Saint-Aubert Ridge</b> and destroy every Harrow unit on it.</p>
+    <ul>
+      <li>Each soldier gets <b>2 actions</b>. Firing, overwatch and hunkering end the soldier's turn.</li>
+      <li><b>Trenches</b> give full cover from every side, unless the enemy is in the same trench line (enfilade) or right beside you. Sandbags and trees give half cover, walls give full.</li>
+      <li>A soldier with no cover against the shooter is <b>flanked</b>: much easier to crit.</li>
+      <li>Fog of war: you see only what the section sees. Harrow groups react when spotted.</li>
+      <li>The Walker telegraphs its heat-ray one turn ahead. Move out of the glowing line or hunker to halve the burn.</li>
+    </ul>
+    <p class="small">Prototype build: one mission. Keys: 1 fire · 2 overwatch · 3 hunker · 4 reload · 5 class ability · Tab next soldier · Enter end turn · Esc cancel.</p>
+    <button onclick="hideOverlay()">Go over the top</button>`);
+}
+
+// ---------------- rendering ----------------
+function mud(x,y){const n=prand(x,y,1);const r=78+n*18|0,g=64+n*14|0,b=46+n*10|0;return `rgb(${r},${g},${b})`;}
+function drawMapLayer(){
+  if(!mapCanvas){mapCanvas=document.createElement('canvas');mapCanvas.width=W*TS;mapCanvas.height=H*TS;}
+  const g=mapCanvas.getContext('2d');
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)drawTile(g,x,y);
+}
+function drawTile(g,x,y){
+  const c=map[y][x],px=x*TS,py=y*TS;
+  g.fillStyle=mud(x,y);g.fillRect(px,py,TS,TS);
+  g.fillStyle='rgba(0,0,0,0.13)';for(let i=0;i<4;i++)g.fillRect(px+prand(x,y,i+2)*TS,py+prand(x,y,i+9)*TS,2,2);
+  g.fillStyle='rgba(255,230,180,0.05)';for(let i=0;i<3;i++)g.fillRect(px+prand(x,y,i+20)*TS,py+prand(x,y,i+30)*TS,3,1);
+  const isT=(a,b)=>inB(a,b)&&TILES[map[b][a]].trench;
+  switch(c){
+    case 'T':{
+      g.fillStyle='#2b2219';g.fillRect(px,py,TS,TS);
+      g.fillStyle='#6a5538';
+      if(!isT(x,y-1))g.fillRect(px,py,TS,4);if(!isT(x,y+1))g.fillRect(px,py+TS-4,TS,4);
+      if(!isT(x-1,y))g.fillRect(px,py,4,TS);if(!isT(x+1,y))g.fillRect(px+TS-4,py,4,TS);
+      g.strokeStyle='#4b3b27';g.lineWidth=2;
+      const vert=isT(x,y-1)||isT(x,y+1),horiz=isT(x-1,y)||isT(x+1,y);
+      g.beginPath();
+      if(horiz||!vert)for(let i=6;i<TS;i+=7){g.moveTo(px+i,py+10);g.lineTo(px+i,py+TS-10);}
+      else for(let i=6;i<TS;i+=7){g.moveTo(px+10,py+i);g.lineTo(px+TS-10,py+i);}
+      g.stroke();break;}
+    case 'S':{
+      for(let row=0;row<2;row++)for(let i=0;i<3;i++){
+        const bx=px+2+i*10+(row?5:0)-(row?3:0),by=py+8+row*9;
+        g.fillStyle=row?'#9a855a':'#ad9766';g.strokeStyle='#5e4e30';g.lineWidth=1;
+        g.beginPath();g.roundRect(bx,by,10,9,3);g.fill();g.stroke();}
+      break;}
+    case 'W':{
+      g.fillStyle='#6f6b62';g.fillRect(px+1,py+1,TS-2,TS-2);
+      g.strokeStyle='#545049';g.lineWidth=1;g.beginPath();
+      for(let r=0;r<4;r++){const yy=py+1+r*8;g.moveTo(px+1,yy);g.lineTo(px+TS-1,yy);
+        for(let k=(r%2?6:0);k<TS;k+=12){g.moveTo(px+k,yy);g.lineTo(px+k,yy+8);}}
+      g.stroke();g.fillStyle='rgba(255,255,255,0.08)';g.fillRect(px+1,py+1,TS-2,3);break;}
+    case 'x':{
+      g.fillStyle='#2f2416';g.fillRect(px+3,py+3,3,3);g.fillRect(px+TS-6,py+TS-6,3,3);g.fillRect(px+TS-6,py+3,3,3);g.fillRect(px+3,py+TS-6,3,3);
+      g.strokeStyle='#a9a59a';g.lineWidth=1;g.beginPath();
+      for(let k=0;k<3;k++){const oy=py+8+k*8;g.moveTo(px,oy);for(let i=0;i<=8;i++)g.lineTo(px+i*4,oy+(i%2?3:-3));}
+      g.stroke();break;}
+    case 'o':{
+      const gr=g.createRadialGradient(px+TS/2,py+TS/2,2,px+TS/2,py+TS/2,TS/2);
+      gr.addColorStop(0,'#231a11');gr.addColorStop(0.7,'#3a2d1f');gr.addColorStop(1,'rgba(120,100,70,0.6)');
+      g.fillStyle=gr;g.beginPath();g.arc(px+TS/2,py+TS/2,TS/2-1,0,7);g.fill();
+      g.fillStyle='rgba(90,110,120,0.35)';g.beginPath();g.ellipse(px+TS/2+2,py+TS/2+3,6,3,0,0,7);g.fill();break;}
+    case 't':{
+      g.strokeStyle='#3a2a18';g.lineWidth=3;g.beginPath();
+      for(let i=0;i<4;i++){const a=prand(x,y,i+40)*6.28;g.moveTo(px+TS/2,py+TS/2);g.lineTo(px+TS/2+Math.cos(a)*12,py+TS/2+Math.sin(a)*12);}
+      g.stroke();g.fillStyle='#4f3820';g.beginPath();g.arc(px+TS/2,py+TS/2,7,0,7);g.fill();
+      g.fillStyle='#6d5434';g.beginPath();g.arc(px+TS/2,py+TS/2,4,0,7);g.fill();break;}
+    case 'P':{
+      g.fillStyle='#1b2324';g.fillRect(px,py,TS,TS);
+      g.strokeStyle='#2f5d58';g.lineWidth=2;g.strokeRect(px+3,py+3,TS-6,TS-6);
+      g.fillStyle='rgba(80,230,210,0.55)';g.fillRect(px+TS/2-2,py+4,4,TS-8);
+      g.fillStyle='rgba(80,230,210,0.25)';g.fillRect(px+4,py+TS/2-2,TS-8,4);break;}
+    case 'r':{
+      g.fillStyle='#6b665d';
+      for(let i=0;i<5;i++){g.beginPath();g.arc(px+4+prand(x,y,i+50)*(TS-8),py+4+prand(x,y,i+60)*(TS-8),2+prand(x,y,i+70)*3,0,7);g.fill();}
+      break;}
+  }
+}
+function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);}
+function drawUnit(u,now){
+  const [cx,cy]=cpx(u);
+  if(u.team==='squad'){
+    if(u===sel&&phase==='player'){ctx.strokeStyle=`rgba(255,215,110,${0.6+0.4*Math.sin(now/200)})`;ctx.lineWidth=2;circle(cx,cy+1,14);ctx.stroke();}
+    ctx.fillStyle='#7d7346';circle(cx,cy+3,10);ctx.fill();ctx.strokeStyle='#2e2a18';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#55583a';ctx.beginPath();ctx.ellipse(cx,cy-3,12,4.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(cx,cy-4,6.5,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#f1e7c6';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText(TYPES[u.type].letter,cx,cy+10);
+  }else if(u.type==='hollowed'){
+    ctx.fillStyle='#46504c';circle(cx,cy+2,10);ctx.fill();ctx.strokeStyle='#1a1f1d';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#b8924a';ctx.beginPath();ctx.ellipse(cx,cy-1,7,8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle=`rgba(255,${120+60*Math.sin(now/300)|0},50,1)`;circle(cx-3,cy-3,1.8);ctx.fill();circle(cx+3,cy-3,1.8);ctx.fill();
+    ctx.strokeStyle='#6d5a30';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy+4);ctx.quadraticCurveTo(cx+8,cy+8,cx+9,cy);ctx.stroke();
+  }else if(u.type==='lantern'){
+    const bob=Math.sin(now/400+u.id)*2;
+    ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();ctx.ellipse(cx,cy+11,7,3,0,0,7);ctx.fill();
+    const gr=ctx.createRadialGradient(cx,cy-3+bob,1,cx,cy-3+bob,11);gr.addColorStop(0,'#fffbe0');gr.addColorStop(0.4,'#f6d55a');gr.addColorStop(1,'rgba(246,213,90,0)');
+    ctx.fillStyle=gr;circle(cx,cy-3+bob,11);ctx.fill();
+    ctx.strokeStyle='#5b4a22';ctx.lineWidth=2;circle(cx,cy-3+bob,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-10,cy-3+bob);ctx.lineTo(cx-6,cy-3+bob);ctx.moveTo(cx+6,cy-3+bob);ctx.lineTo(cx+10,cy-3+bob);ctx.stroke();
+  }else if(u.type==='walker'){
+    ctx.strokeStyle='#2a2d30';ctx.lineWidth=3;ctx.beginPath();
+    for(let i=0;i<3;i++){const a=-Math.PI/2+i*2.094+Math.sin(now/700)*0.05;ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24+6);}
+    ctx.stroke();
+    ctx.fillStyle='#3f454b';circle(cx,cy-4,12);ctx.fill();ctx.strokeStyle='#15181a';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#596169';ctx.beginPath();ctx.arc(cx,cy-6,9,Math.PI,0);ctx.fill();
+    const glow=u.charging?1:0.6+0.3*Math.sin(now/250);
+    ctx.fillStyle=`rgba(255,${u.charging?60:110},30,${glow})`;circle(cx,cy-2,4);ctx.fill();
+    if(u.charging){ctx.strokeStyle=`rgba(255,90,30,${0.5+0.5*Math.sin(now/90)})`;ctx.lineWidth=2;circle(cx,cy-2,8+3*Math.sin(now/120));ctx.stroke();}
+  }
+  // health pips
+  const pw=u.maxHp>10?3:5,tot=u.maxHp*(pw+1);
+  for(let i=0;i<u.maxHp;i++){ctx.fillStyle=i<u.hp?(u.team==='squad'?'#8fd06e':'#e0603a'):'rgba(0,0,0,0.6)';ctx.fillRect(cx-tot/2+i*(pw+1),cy-TS/2-2,pw,4);}
+  if(u.armor){ctx.fillStyle='#c7c2b4';ctx.font='bold 9px monospace';ctx.textAlign='left';ctx.fillText('◆'+u.armor,cx+tot/2+2,cy-TS/2+3);}
+  ctx.font='bold 8px monospace';ctx.textAlign='center';
+  if(u.overwatch){ctx.fillStyle='#ffd36b';ctx.fillText('OW',cx+11,cy+14);}
+  if(u.hunker){ctx.fillStyle='#9fc3ff';ctx.fillText('HK',cx-11,cy+14);}
+  if(u.markedBy&&u.markedBy.alive){ctx.strokeStyle='#fff38a';ctx.lineWidth=1;ctx.setLineDash([3,3]);circle(cx,cy,15);ctx.stroke();ctx.setLineDash([]);}
+  if(u.suppressedBy&&u.suppressedBy.alive){ctx.fillStyle='#ffd36b';ctx.fillText('PINNED',cx,cy+15);}
+}
+function drawShields(x,y){
+  const t=T(x,y),px=x*TS,py=y*TS;
+  const edge=(dx,dy,v)=>{ctx.fillStyle=v===40?'rgba(120,180,255,0.95)':'rgba(120,180,255,0.55)';const th=v===40?5:3;
+    if(dx===1)ctx.fillRect(px+TS-th,py+3,th,TS-6);if(dx===-1)ctx.fillRect(px,py+3,th,TS-6);
+    if(dy===1)ctx.fillRect(px+3,py+TS-th,TS-6,th);if(dy===-1)ctx.fillRect(px+3,py,TS-6,th);};
+  if(t.trench){for(const [dx,dy] of DIRS4)edge(dx,dy,40);return;}
+  if(t.crater){for(const [dx,dy] of DIRS4)edge(dx,dy,20);}
+  for(const [dx,dy] of DIRS4){const nx=x+dx,ny=y+dy;if(inB(nx,ny)&&T(nx,ny).cover)edge(dx,dy,T(nx,ny).cover);}
+}
+function render(now){
+  if(map){
+    if(mapDirty){drawMapLayer();mapDirty=false;}
+    ctx.drawImage(mapCanvas,0,0);
+    const myTurn=phase==='player'&&!busy&&!over&&sel&&sel.alive;
+    // movement range
+    if(myTurn&&mode==='move'&&sel.ap>0){
+      const r=getRange();
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+        if(r.d[y][x]===Infinity||(x===sel.x&&y===sel.y)||!canEnd(sel,x,y))continue;
+        ctx.fillStyle=r.d[y][x]<=sel.mob+1e-9?'rgba(90,160,255,0.20)':'rgba(255,200,80,0.17)';
+        ctx.fillRect(x*TS+1,y*TS+1,TS-2,TS-2);
+      }
+    }
+    if(myTurn&&mode==='bomb'){
+      ctx.strokeStyle='rgba(255,200,80,0.5)';ctx.lineWidth=1;circle(sel.x*TS+TS/2,sel.y*TS+TS/2,BOMB_RANGE*TS);ctx.stroke();
+      if(hover&&dist(sel.x,sel.y,hover.x,hover.y)<=BOMB_RANGE&&explored[hover.y][hover.x]){ctx.fillStyle='rgba(255,120,50,0.3)';ctx.fillRect((hover.x-1)*TS,(hover.y-1)*TS,TS*3,TS*3);}
+    }
+    if(myTurn&&mode==='dress'){for(const s of squadAlive())if(cheb(s,sel)<=1&&s.hp<s.maxHp){ctx.strokeStyle='#8fe07a';ctx.lineWidth=2;ctx.strokeRect(s.x*TS+2,s.y*TS+2,TS-4,TS-4);}}
+    // units
+    for(const u of units){if(!u.alive)continue;if(u.team==='harrow'&&!vis[u.y][u.x]&&!over)continue;drawUnit(u,now);}
+    // fog
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      if(!explored[y][x]){ctx.fillStyle='#0c0a08';ctx.fillRect(x*TS,y*TS,TS,TS);}
+      else if(!vis[y][x]){ctx.fillStyle='rgba(12,10,8,0.55)';ctx.fillRect(x*TS,y*TS,TS,TS);}
+    }
+    // heat-ray telegraphs
+    for(const u of units){if(!u.alive||!u.charging||!u.seen)continue;
+      const a=0.25+0.2*Math.sin(now/150);
+      for(const [x,y] of u.charging.tiles){ctx.fillStyle=`rgba(255,70,20,${a})`;ctx.fillRect(x*TS,y*TS,TS,TS);}
+      ctx.strokeStyle='rgba(255,90,30,0.8)';ctx.setLineDash([6,4]);ctx.lineWidth=2;ctx.beginPath();
+      const [sx,sy]=cpx(u);ctx.moveTo(sx,sy);const l=u.charging.tiles[u.charging.tiles.length-1];if(l){ctx.lineTo(l[0]*TS+TS/2,l[1]*TS+TS/2);}ctx.stroke();ctx.setLineDash([]);}
+    // targeting highlights
+    if(myTurn&&(mode==='shoot'||mode==='steady'||mode==='suppress')){
+      for(const t of targetsFor(sel)){const hi=hitInfo(sel,t,sel.x,sel.y,{steady:mode==='steady'});
+        ctx.strokeStyle='#ff5a3a';ctx.lineWidth=2;ctx.strokeRect(t.x*TS+1,t.y*TS+1,TS-2,TS-2);
+        ctx.fillStyle='rgba(0,0,0,0.7)';ctx.fillRect(t.x*TS+2,t.y*TS+TS-12,TS-4,11);
+        ctx.fillStyle='#ffe0a0';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText(mode==='suppress'?'PIN':hi.chance+'%',t.x*TS+TS/2,t.y*TS+TS-3);}
+    }
+    // hover: path + cover preview
+    if(myTurn&&mode==='move'&&hover&&sel.ap>0){
+      const r=getRange(),{x,y}=hover;
+      if(r.d[y][x]<Infinity&&canEnd(sel,x,y)&&!unitAt(x,y)){
+        const p=pathTo(r,x,y);ctx.strokeStyle=r.d[y][x]<=sel.mob+1e-9?'#9cc8ff':'#ffd36b';ctx.lineWidth=2;ctx.beginPath();
+        p.forEach(([a,b],i)=>{const X=a*TS+TS/2,Y=b*TS+TS/2;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});ctx.stroke();
+        drawShields(x,y);
+      }
+    }
+    if(hover){ctx.strokeStyle='rgba(255,240,200,0.6)';ctx.lineWidth=1;ctx.strokeRect(hover.x*TS+.5,hover.y*TS+.5,TS-1,TS-1);}
+    // effects
+    effects=effects.filter(f=>now<f.t0+f.dur);
+    for(const f of effects){const k=(now-f.t0)/f.dur;if(k<0)continue;
+      if(f.type==='tracer'){ctx.strokeStyle=f.color;ctx.globalAlpha=1-k;ctx.lineWidth=f.width||2;ctx.beginPath();ctx.moveTo(f.x0,f.y0);ctx.lineTo(f.x1,f.y1);ctx.stroke();ctx.globalAlpha=1;}
+      if(f.type==='arc'){const X=f.x0+(f.x1-f.x0)*k,Y=f.y0+(f.y1-f.y0)*k-Math.sin(k*Math.PI)*60;ctx.fillStyle='#3d3a2a';circle(X,Y,4);ctx.fill();}
+      if(f.type==='boom'){const gr=ctx.createRadialGradient(f.x,f.y,2,f.x,f.y,f.r*(0.4+k));gr.addColorStop(0,`rgba(255,230,150,${1-k})`);gr.addColorStop(0.5,`rgba(255,120,40,${0.8*(1-k)})`);gr.addColorStop(1,'rgba(60,40,20,0)');ctx.fillStyle=gr;circle(f.x,f.y,f.r*(0.4+k));ctx.fill();}
+      if(f.type==='beam'&&f.tiles.length){const [sx,sy]=cpx(f.w);const l=f.tiles[f.tiles.length-1];
+        ctx.strokeStyle=`rgba(255,${180-120*k|0},60,${1-k})`;ctx.lineWidth=10*(1-k)+2;ctx.beginPath();ctx.moveTo(sx,sy-4);ctx.lineTo(l[0]*TS+TS/2,l[1]*TS+TS/2);ctx.stroke();
+        ctx.strokeStyle=`rgba(255,255,220,${1-k})`;ctx.lineWidth=3;ctx.stroke();}
+    }
+    floaters=floaters.filter(f=>now<f.t0+f.dur);
+    ctx.textAlign='center';ctx.font='bold 12px Georgia';
+    for(const f of floaters){const k=(now-f.t0)/f.dur;ctx.globalAlpha=1-k*k;ctx.fillStyle='#000';ctx.fillText(f.text,f.x+1,f.y-k*20+1);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y-k*20);ctx.globalAlpha=1;}
+  }
+  requestAnimationFrame(render);
+}
+
+// expose for testing
+window.GAME={get state(){return {map,units,pods,turn,phase,sel,mode,busy,over,vis,evis,stats};},newGame,endPlayerTurn,doAction,moveUnit,reach,pathTo,targetsFor,hitInfo,coverInfo,shootAction,throwBomb,order,setSpeed:s=>SPEED=s,
+  selectUnit:u=>{sel=u;mode='move';rangeCache=null;}};
+newGame();briefing();requestAnimationFrame(render);
+</script>
+</body>
+</html>
