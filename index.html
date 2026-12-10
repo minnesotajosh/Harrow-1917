@@ -259,6 +259,15 @@ const TILES={
   't':{name:'Shattered tree',pass:false,cover:20,breakTo:'r'},
   'P':{name:'Harrow signal spire',pass:false,cover:40,block:true},
   'r':{name:'Rubble',pass:true,cost:2},
+  '~':{name:'River',pass:false,cover:0},
+  '=':{name:'Plank bridge',pass:true,cost:1},
+  'C':{name:'Mine crater',pass:true,cost:2,crater:true},
+  'q':{name:'Crater slope',pass:true,cost:2,crater:true},
+  'A':{name:'Crashed aeroplane',pass:false,cover:40},
+  'a':{name:'Aeroplane wing',pass:false,cover:20,breakTo:'r'},
+  'K':{name:'Wrecked tank',pass:false,cover:40,block:true},
+  'R':{name:'Rock outcrop',pass:false,cover:40,block:true},
+  'c':{name:'Wrecked limber',pass:false,cover:20,breakTo:'r'},
 };
 const WEAPONS={
   rifle:   {name:'Lee-Enfield rifle',dmg:[3,5],ammo:5,range:16,far:12,farPen:2,crit:10},
@@ -330,7 +339,8 @@ function newGame(){
   if(units)for(const u of units)if(u.mesh)scene.remove(u.mesh);
   if(typeof fx!=='undefined'){for(const f of fx)scene.remove(f.obj);fx=[];}
   const setK=CUR&&CUR.setting||'flanders';applySetting(setK);
-  map=(MAPS[setK]||MAP_SRC).map(r=>r.padEnd(W,'.').slice(0,W).split(''));
+  const useGen=CUR&&!CUR.tut&&!CUR.first;if(useGen&&!CUR.seed)CUR.seed=(CUR.id*7919+CAMP.day*31)|0;
+  map=(useGen?genMap(setK,CUR.seed):(MAPS[setK]||MAP_SRC)).map(r=>r.padEnd(W,'.').slice(0,W).split(''));
   const TT=CUR&&CUR.tut?TUTS[CUR.tut-1]:null;
   OBJ=CUR&&CUR.type==='defend'?{type:'defend',turns:TT?TT.turns:CUR.turns||8,waves:TT&&TT.waves?TT.waves.map(w=>({...w})):threatWaves(CUR)}:CUR&&CUR.type==='capture'?{type:'capture',hold:0,need:2}:{type:'assault'};
   units=[];pods=[];
@@ -1343,7 +1353,7 @@ function camOnPair(a,b){camGoal.set((wx(a.x)+wx(b.x))/2,0,(wz(a.y)+wz(b.y))/2);c
 function camRestore(){camZoomGoal=userZoom;}
 const camT=new THREE.Vector3(0,0,3),camGoal=new THREE.Vector3(0,0,3);
 const wx=x=>x-W/2+0.5,wz=y=>y-H/2+0.5;
-const tileTop=(x,y)=>map[y][x]==='T'?-0.55:0;
+const tileTop=(x,y)=>{const c=map[y][x];return c==='T'?-0.55:c==='~'?-0.24:c==='C'?-0.38:c==='q'?-0.14:0;};
 function resize(){
   const narrow=window.innerWidth<=760&&window.innerHeight>window.innerWidth;
   if(document.body.classList.contains('fullmap')){VW=window.innerWidth;VH=window.innerHeight;}
@@ -1404,11 +1414,11 @@ function buildTile(x,y){
   const n=r(1);
   const zone=y<7?'harrow':y>=15?'ours':'nml';
   const tint=r(30)<0.15?[10,6,-4]:r(30)>0.85?[-10,-8,-6]:[0,0,0];
-  const mudCol=c==='T'?rgb(46+n*8,36+n*6,26+n*4):c==='P'?rgb(46,50,48):
+  const mudCol=c==='~'||c==='='?rgb(40+n*6,62+n*8,74+n*8):c==='C'?rgb(34,26,18):c==='q'?rgb(54+n*8,42+n*6,30+n*4):c==='T'?rgb(46+n*8,36+n*6,26+n*4):c==='P'?rgb(46,50,48):
     zone==='harrow'?rgb(70+n*18+tint[0],66+n*14+tint[1],60+n*12+tint[2]):zone==='ours'?rgb(92+n*20+tint[0],74+n*14+tint[1],50+n*10+tint[2]):rgb(76+n*22+tint[0],60+n*16+tint[1],42+n*10+tint[2]);
-  const base=add(g,box(1,1+top,1),M(mudCol),0,(top-1)/2,0,false);base.userData.tile=[x,y];pickables.push(base);
+  const btop=c==='='?-0.24:top;const base=add(g,box(1,1+btop,1),M(mudCol),0,(btop-1)/2,0,false);base.userData.tile=[x,y];pickables.push(base);
   const isT=(a,b)=>inB(a,b)&&map[b][a]==='T';
-  if(c!=='T'&&c!=='W'&&c!=='P'&&r(5)<0.5){add(g,box(0.08,0.05,0.08),M(rgb(60,52,40)),r(6)-0.5,0.02,r(7)-0.5,false);}
+  if('.ro'.includes(c)&&r(5)<0.5){add(g,box(0.08,0.05,0.08),M(rgb(60,52,40)),r(6)-0.5,0.02,r(7)-0.5,false);}
   if(c==='.'||c==='r'||c==='o'){
     const k=r(12),px=(r(14)-0.5)*0.6,pz=(r(15)-0.5)*0.6;
     if(zone==='harrow'&&r(13)<0.4){const cm=M(rgb(40,150,140),{emissive:0x0c3a36});for(let i=0;i<3;i++){const v=add(g,box(0.04,0.015,0.35+r(40+i)*0.3),cm,(r(43+i)-0.5)*0.7,0.008,(r(46+i)-0.5)*0.7,false);v.rotation.y=r(49+i)*3.1;}}
@@ -1462,6 +1472,16 @@ function buildTile(x,y){
       const rim=new THREE.Mesh(new THREE.TorusGeometry(0.44,0.07,4,18),M(rgb(104,84,56)));rim.rotation.x=-Math.PI/2;rim.position.y=0.02;rim.scale.z=0.6;rim.receiveShadow=true;g.add(rim);
       break;}
     case 't':{
+      if(SET.key==='snow'||SET.key==='alpine'){const tr=M(rgb(66,48,30)),nd=M(rgb(34,62,44)),sn=M(rgb(226,232,236));const h=0.9+r(3)*0.9;
+        add(g,cyl(0.06,0.09,h*0.5,5),tr,0,h*0.25,0);for(let i=0;i<3;i++){const cs=0.42-i*0.11;add(g,new THREE.ConeGeometry(cs,h*0.42,6),nd,0,h*0.42+i*h*0.24,0);add(g,new THREE.ConeGeometry(cs*0.6,h*0.14,6),sn,0,h*0.56+i*h*0.24,0,false);}
+        break;}
+      if(SET.key==='desert'){const tr=M(rgb(120,92,58)),fr=M(rgb(84,112,50));const h=1.2+r(3)*0.8,lean=(r(4)-0.5)*0.5;
+        for(let i=0;i<4;i++){const sg=add(g,cyl(0.07,0.09,h/4+0.02,5),tr,lean*i*0.25,h/8+i*h/4,0);sg.rotation.z=-lean*0.5;}
+        for(let i=0;i<6;i++){const a=i/6*6.28+r(5);const f=add(g,box(0.62,0.03,0.12),fr,lean+Math.cos(a)*0.28,h+0.02,Math.sin(a)*0.28);f.rotation.y=-a;f.rotation.z=0.35;}
+        break;}
+      if(SET.key==='village'&&r(41)<0.55){const tr=M(rgb(70,52,34)),lf=[M(rgb(76,96,52)),M(rgb(92,108,58))];const h=0.8+r(3)*0.6;
+        add(g,cyl(0.07,0.11,h,5),tr,0,h/2,0);for(let i=0;i<3;i++){const sp=add(g,new THREE.DodecahedronGeometry(0.3+r(42+i)*0.12,0),lf[i%2],(r(45+i)-0.5)*0.4,h+0.05+i*0.12,(r(48+i)-0.5)*0.4);sp.rotation.y=r(51+i)*3;}
+        break;}
       const h=0.6+r(3)*1.3,bark=M(r(29)<0.5?rgb(60,43,26):rgb(74,62,48));
       for(let i=0;i<2;i++)if(r(31+i)<0.6){const b2=add(g,box(0.03,0.3,0.03),bark,0,h*(0.4+r(33+i)*0.4),0);b2.rotation.z=(i?1:-1)*(0.6+r(35+i)*0.5);b2.rotation.y=r(37+i)*6;b2.position.x=Math.cos(b2.rotation.y)*0.1;}
       add(g,cyl(0.08,0.15,h,6),bark,0,h/2,0);
@@ -1475,6 +1495,74 @@ function buildTile(x,y){
       const strip=new THREE.MeshBasicMaterial({color:0x52e6d2});
       add(g,box(0.05,2.6,0.05),strip,0.18,1.4,0.18,false);
       const ring=new THREE.Mesh(new THREE.TorusGeometry(0.33,0.035,6,16),strip);ring.rotation.x=Math.PI/2;ring.position.y=1.0+r(3)*0.8;g.add(ring);
+      break;}
+    case '~':case '=':{
+      const hi=M(rgb(120,150,160),{emissive:0x0a1a20});
+      for(let i=0;i<2;i++){const w=add(g,box(0.3+r(70+i)*0.3,0.01,0.03),hi,(r(72+i)-0.5)*0.6,btop+0.01,(r(74+i)-0.5)*0.7,false);w.rotation.y=(r(76+i)-0.5)*0.4;}
+      const bank=M(rgb(84,66,44));
+      for(const [dx,dy] of DIRS4){const nc=inB(x+dx,y+dy)?map[y+dy][x+dx]:'~';if(nc==='~'||nc==='=')continue;add(g,box(dx?0.14:1,0.26,dy?0.14:1),bank,dx*0.46,btop+0.1,dy*0.46,false).rotation[dx?'z':'x']=0.5*(dx||dy);
+        if(r(78+dx+dy*2)<0.5)for(let i=0;i<3;i++)add(g,new THREE.ConeGeometry(0.025,0.28,3),M(rgb(96,104,56)),dx*0.38+(dy?(r(80+i)-0.5)*0.8:0),0.1,dy*0.38+(dx?(r(80+i)-0.5)*0.8:0),false);}
+      if(c==='='){const pl=M(rgb(112,86,54)),dk=M(rgb(70,52,32)),hz=inB(x,y-1)&&'~='.includes(map[y-1][x])||inB(x,y+1)&&'~='.includes(map[y+1][x]);
+        const gb=new THREE.Group();g.add(gb);if(!hz)gb.rotation.y=0;else gb.rotation.y=0;
+        for(let i=-3;i<=3;i++){const p=add(gb,box(0.13,0.05,1.04),pl,i*0.14,0.0,0,false);p.rotation.y=(r(84+i)-0.5)*0.08;}
+        for(const s of [-1,1]){add(gb,box(1.04,0.06,0.06),dk,0,0.22,s*0.48,false);for(const px of [-0.45,0.45])add(gb,box(0.06,0.3,0.06),dk,px,0.08,s*0.48,false);}
+        // bridges span along y (rivers run along x)
+        gb.rotation.y=Math.PI/2;}
+      break;}
+    case 'C':{
+      const pool=new THREE.Mesh(new THREE.CircleGeometry(0.42,14),M(rgb(66,82,86)));pool.rotation.x=-Math.PI/2;pool.position.y=top+0.012;g.add(pool);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(1.42,0.16,4,28),M(rgb(98,78,52)));rim.rotation.x=-Math.PI/2;rim.position.y=0.04;rim.scale.z=0.55;g.add(rim);
+      for(let i=0;i<6;i++){const a=i/6*6.28+r(90+i);add(g,box(0.18,0.12,0.14),M(rgb(90,72,48)),Math.cos(a)*1.5,0.06,Math.sin(a)*1.5,false).rotation.y=a;}
+      if(r(3)<0.6){const ps=add(g,box(0.06,0.9,0.06),M(rgb(60,44,28)),0.25,top+0.35,-0.1,false);ps.rotation.z=0.5;}
+      break;}
+    case 'q':{
+      for(let i=0;i<3;i++)add(g,box(0.14,0.08,0.12),M(rgb(66,52,36)),(r(60+i)-0.5)*0.7,top+0.04,(r(63+i)-0.5)*0.7,false).rotation.y=r(66+i)*3;
+      break;}
+    case 'A':{
+      const hz=(inB(x-1,y)&&map[y][x-1]==='A')||(inB(x+1,y)&&map[y][x+1]==='A');
+      const head=hz?!(inB(x-1,y)&&map[y][x-1]==='A'):!(inB(x,y-1)&&map[y-1][x]==='A');
+      const tail=hz?!(inB(x+1,y)&&map[y][x+1]==='A'):!(inB(x,y+1)&&map[y+1][x]==='A');
+      const pg=new THREE.Group();g.add(pg);if(!hz)pg.rotation.y=-Math.PI/2;
+      const lin=M(rgb(104,108,70)),dk=M(rgb(58,56,40)),wood=M(rgb(110,80,46));
+      if(head){add(pg,box(0.7,0.5,0.52),lin,0.12,0.3,0);const eng=add(pg,cyl(0.24,0.28,0.32,8),M(rgb(80,80,82)),-0.3,0.3,0);eng.rotation.z=Math.PI/2;
+        const pr=add(pg,box(0.04,0.9,0.08),wood,-0.48,0.3,0);pr.rotation.x=0.9;const pr2=add(pg,box(0.04,0.5,0.08),wood,-0.48,0.22,0.12);pr2.rotation.x=-0.5;pr2.rotation.z=0.4;
+        add(pg,box(0.12,0.12,0.12),M(rgb(255,140,40),{emissive:0xc04010}),-0.25,0.52,0.05,false);
+        for(let i=0;i<3;i++){const sm=add(pg,box(0.16,0.16,0.16),M(rgb(60,58,56)),-0.25+(i*0.06),0.75+i*0.28,0.05+i*0.04,false);sm.rotation.y=i;}}
+      else if(tail){const t=add(pg,box(0.9,0.36,0.34),lin,0,0.26,0);t.rotation.z=-0.08;add(pg,box(0.34,0.5,0.04),lin,0.3,0.62,0);add(pg,box(0.3,0.04,0.9),lin,0.3,0.4,0).rotation.x=0.15;
+        add(pg,box(0.1,0.3,0.05),M(rgb(180,40,40)),0.4,0.66,0.0,false);}
+      else{add(pg,box(1.02,0.5,0.54),lin,0,0.3,0);const ring=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.04,4,12),dk);ring.rotation.x=Math.PI/2;ring.position.set(0.1,0.56,0);pg.add(ring);
+        for(const s of [-1,1]){const ro=[[0.17,rgb(40,60,150)],[0.11,rgb(230,226,214)],[0.05,rgb(190,40,40)]];ro.forEach(([rr,col],i)=>{const d=new THREE.Mesh(new THREE.CircleGeometry(rr,12),M(col));d.position.set(-0.22,0.32,s*(0.275+i*0.002));d.rotation.y=s>0?0:Math.PI;pg.add(d);});}}
+      break;}
+    case 'a':{
+      const lin=M(rgb(112,114,74)),wood=M(rgb(84,62,38));const dz=inB(x,y-1)&&map[y-1][x]==='A'?-1:inB(x,y+1)&&map[y+1][x]==='A'?1:0;
+      const w=add(g,box(0.9,0.05,0.96),lin,0,0.14+r(2)*0.1,dz*0.04);w.rotation.x=(r(3)-0.5)*0.4;w.rotation.z=(r(4)-0.5)*0.3;
+      if(r(5)<0.6){const w2=add(g,box(0.85,0.05,0.8),lin,0.05,0.5,dz*0.1);w2.rotation.x=0.5*(dz||1);w2.rotation.z=0.2;for(const px of [-0.3,0.3])add(g,box(0.04,0.4,0.04),wood,px,0.32,0,false).rotation.z=0.3;}
+      const rib=M(rgb(150,140,110));for(let i=0;i<3;i++)add(g,box(0.03,0.03,0.7),rib,-0.3+i*0.3,0.2,0,false);
+      break;}
+    case 'K':{
+      const front=inB(x+1,y)&&map[y][x+1]==='K',s=front?-1:1;
+      const hull=M(rgb(88+n*8,82+n*6,58)),trk=M(rgb(44,40,34)),soot=M(rgb(30,28,26));
+      const tg=new THREE.Group();g.add(tg);tg.position.x=s*-0.02;
+      add(tg,box(1.0,0.62,0.6),hull,0,0.46,0);
+      for(const z of [-0.36,0.36]){add(tg,box(1.0,0.36,0.16),trk,0,0.2,z);const horn=add(tg,box(0.7,0.36,0.16),trk,s*-0.0+(front?-0.3:0.35),front?0.62:0.44,z);horn.rotation.z=front?-0.55:0.35;
+        add(tg,box(1.0,0.08,0.17),hull,0,0.46,z);}
+      if(front){add(tg,box(0.3,0.14,0.62),hull,0.1,0.82,0);add(tg,box(0.1,0.08,0.1),soot,-0.15,0.86,0.12,false);}
+      else{const sp=add(tg,box(0.46,0.34,0.22),hull,-0.1,0.5,0.48);const gun=add(tg,cyl(0.05,0.05,0.5,6),soot,-0.1,0.52,0.7);gun.rotation.x=Math.PI/2;gun.rotation.z=0.4;
+        add(tg,box(0.32,0.2,0.36),hull,0.42,0.3,0);}
+      for(let i=0;i<3;i++)add(tg,box(0.22,0.02,0.22),soot,(r(50+i)-0.5)*0.7,0.78,(r(53+i)-0.5)*0.4,false);
+      tg.rotation.x=(r(9)-0.5)*0.12;
+      break;}
+    case 'R':{
+      const st=[M(rgb(112+n*20,110+n*18,104+n*16)),M(rgb(92,90,86))];
+      for(let i=0;i<3;i++){const s=0.28+r(40+i)*0.24;const b=add(g,new THREE.DodecahedronGeometry(s,0),st[i%2],(r(43+i)-0.5)*0.5,s*0.7+(i===0?0.15:0),(r(46+i)-0.5)*0.5);b.rotation.set(r(49+i)*3,r(52+i)*3,0);b.scale.y=1.2+r(55+i)*0.5;}
+      break;}
+    case 'c':{
+      const wd=M(rgb(96,70,42)),ir=M(rgb(52,50,48));
+      const bed=add(g,box(0.8,0.18,0.5),wd,0,0.36,0);bed.rotation.z=0.25;
+      const wh=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.04,4,12),wd);wh.position.set(0.15,0.27,0.3);g.add(wh);
+      const wh2=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.04,4,12),wd);wh2.rotation.x=-Math.PI/2;wh2.position.set(-0.25,0.03,-0.35);g.add(wh2);
+      const sh=add(g,box(0.9,0.05,0.05),wd,-0.5,0.12,0.1,false);sh.rotation.y=0.3;sh.rotation.z=-0.1;
+      add(g,box(0.3,0.2,0.24),ir,0.1,0.55,0,false).rotation.y=0.3;
       break;}
     case 'r':{
       const st=M(rgb(104,99,90));
@@ -1895,7 +1983,7 @@ const SETTINGS={
 };
 const REGION_SET={flanders:'flanders',picardy:'village',champagne:'village',lorraine:'flanders',isonzo:'alpine',galicia:'snow',dardanelles:'desert',mesopotamia:'desert',britain:'village',america:'village'};
 let SET=SETTINGS.flanders,OBJ={type:'assault'};
-function applySetting(k){SET=SETTINGS[k]||SETTINGS.flanders;scene.background=new THREE.Color(SET.bg);sun.color.set(SET.sun);const h=scene.children.find(o=>o.isHemisphereLight);if(h)h.color.set(SET.sky);}
+function applySetting(k){SET=SETTINGS[k]||SETTINGS.flanders;SET.key=SETTINGS[k]?k:'flanders';scene.background=new THREE.Color(SET.bg);sun.color.set(SET.sun);const h=scene.children.find(o=>o.isHemisphereLight);if(h)h.color.set(SET.sky);}
 function genPods(kind,spec){
   const P=[],taken=(x,y)=>P.some(p=>p.some(q=>q[1]===x&&q[2]===y));
   const free=(x,y)=>inB(x,y)&&TILES[map[y][x]].pass&&map[y][x]!=='T'&&!taken(x,y);
@@ -1956,7 +2044,7 @@ const CLASS_UP={
   sniper:[{name:'Deadeye',desc:'+15 crit chance.',crit:15,icon:'cross'},{name:'Camouflage',desc:'+10 evasion.',defense:10,icon:'shield'},{name:'Lantern optics',desc:'+2 sight, +5 aim.',vision:2,aim:5,icon:'eye'},{name:'Heat lance',desc:'6–8 dmg, 2 charges.',weapon:'heatlance',icon:'burst'}],
 };
 const UP_COST=[{supplies:30,salvage:2},{supplies:45,salvage:5},{supplies:60,salvage:9},{supplies:80,salvage:14}];
-const UNLOCK={scout:{supplies:40,salvage:0},engineer:{supplies:40,salvage:0},sniper:{supplies:60,salvage:5}};
+const UNLOCK={medic:{supplies:30,salvage:0},scout:{supplies:40,salvage:0},engineer:{supplies:40,salvage:0},sniper:{supplies:60,salvage:5}};
 const XP_NEXT=l=>8+l*6,MAXLVL=10;
 const PEOPLE=[{last:'Whitcombe',nat:'GB'},{last:'Okafor',nat:'GB'},{last:'Delacroix',nat:'FR'},{last:'Brandt',nat:'DE'},{last:'Garrity',nat:'GB'}];
 const START_DATE=Date.UTC(1917,3,2);
@@ -2229,6 +2317,96 @@ function renderBase(now,dt){
 function pct(o){return Math.min(99,Math.floor(o.prog/o.days*100));}
 function roomStatus(r){return '';}
 
+
+// ================= PROCEDURAL MAPS: layouts + landmarks per setting =================
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// which landmarks each setting favours (weights) -- design guess
+const SET_FEATURES={
+  flanders:{crater:4,tank:3,plane:2,trench:3,river:1,ruins:1,woods:1,rocks:0,wire:3},
+  village: {crater:1,tank:1,plane:2,trench:1,river:3,ruins:5,woods:2,rocks:0,wire:1,cart:3},
+  desert:  {crater:1,tank:3,plane:3,trench:1,river:0,ruins:3,woods:1,rocks:4,wire:1,cart:2},
+  snow:    {crater:2,tank:2,plane:2,trench:2,river:3,ruins:1,woods:5,rocks:1,wire:2},
+  alpine:  {crater:1,tank:0,plane:3,trench:1,river:3,ruins:1,woods:2,rocks:5,wire:1},
+};
+function genMap(setK,seed){
+  for(let tries=0;tries<30;tries++){const m=genMapTry(setK,seed+tries*101);if(m)return m.map(r=>r.join(''));}
+  return MAPS[setK]||MAP_SRC;
+}
+function genMapTry(setK,seed){
+  const R=mulberry(seed),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
+  const F=SET_FEATURES[setK]||SET_FEATURES.flanders;
+  const m=[];for(let y=0;y<H;y++)m.push(Array(W).fill('.'));
+  const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+  const set=(x,y,c,force)=>{if(inb(x,y)&&(force||m[y][x]==='.'))m[y][x]=c;};
+  const area=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(!inb(x,y)||m[y][x]!=='.')return false;return true;};
+  // our lines (rows 15-19): a few different trench shapes
+  const style=ri(0,2);
+  for(let x=0;x<W;x++){m[16][x]='T';if(R()<0.75&&x%7!==3)m[15][x]=setK==='alpine'&&R()<0.3?'R':'S';}
+  const comms=[];for(let x=ri(2,4);x<W;x+=ri(5,8))comms.push(x);
+  for(const x of comms)for(let y=17;y<H;y++)m[y][x]='T';
+  if(style===1){const bx=ri(8,18);for(let x=bx;x<bx+4;x++)m[14][x]='S';}
+  if(style===2){for(let x=0;x<W;x++)if(R()<0.6)m[14][x]=R()<0.7?'x':'.';}
+  for(let y=17;y<H;y++)for(let x=0;x<W;x++)if(m[y][x]==='.'&&R()<0.07)m[y][x]=pick(setK==='snow'||setK==='alpine'?['t','t','R']:['t','r','o']);
+  // the spire (2x2) in the Harrow zone
+  const sx=ri(2,W-4),sy=ri(1,3);for(let y=sy;y<sy+2;y++)for(let x=sx;x<sx+2;x++)m[y][x]='P';
+  // features
+  const feats=[],wsum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+  const pickF=()=>{let x=R()*wsum(F);for(const k in F){x-=F[k];if(x<=0)return k;}return 'crater';};
+  const nf=ri(4,6);while(feats.length<nf){const f=pickF();if(f==='river'&&feats.includes('river'))continue;if(f==='trench'&&feats.includes('trench'))continue;feats.push(f);}
+  if(feats.includes('river')){feats.splice(feats.indexOf('river'),1);feats.unshift('river');}
+  for(const f of feats){
+    if(f==='river'){ // meandering river across no-man's-land with 2-3 crossings
+      let y=ri(8,11);const cross=new Set();const nc=ri(2,3);while(cross.size<nc)cross.add(ri(2,W-3));
+      for(let x=0;x<W;x++){m[y][x]=cross.has(x)?'=':'~';
+        if(x<W-1&&R()<0.25){const ny=Math.max(7,Math.min(12,y+(R()<0.5?-1:1)));if(ny!==y){m[ny][x]=cross.has(x)?'=':'~';y=ny;}}}
+      // reeds/trees on the banks
+      for(let x=0;x<W;x++)for(let yy=6;yy<14;yy++)if(m[yy][x]==='.'&&((inb(x,yy+1)&&m[yy+1][x]==='~')||(inb(x,yy-1)&&m[yy-1][x]==='~'))&&R()<0.18)m[yy][x]=R()<0.5?'t':'o';
+    }
+    else if(f==='crater'){ // big mine crater: deep centre, lip ring
+      for(let k=0;k<20;k++){const cx=ri(2,W-3),cy=ri(5,12);if(!area(cx-1,cy-1,3,3))continue;
+        for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)m[y][x]='q';m[cy][cx]='C';
+        for(let i=0;i<4;i++)set(cx+ri(-3,3),cy+ri(-3,3),'o');break;}
+    }
+    else if(f==='tank'){ // wrecked tank, 2 tiles, often with a crater and debris
+      for(let k=0;k<20;k++){const x=ri(1,W-3),y=ri(5,13);if(!area(x-1,y-1,4,3))continue;m[y][x]='K';m[y][x+1]='K';set(x+ri(-1,2),y+(R()<0.5?-1:1),'r');if(R()<0.5)set(x+2,y,'o');break;}
+    }
+    else if(f==='plane'){ // crashed aeroplane: fuselage of 3, wings either side
+      for(let k=0;k<30;k++){const x=ri(1,W-5),y=ri(4,12);if(!area(x-1,y-2,5,5))continue;
+        m[y][x]='A';m[y][x+1]='A';m[y][x+2]='A';m[y-1][x+1]='a';m[y+1][x+1]='a';if(R()<0.6)m[y+(R()<0.5?-2:2)][x+1+ri(-1,1)]='a';
+        set(x+3,y,'r');set(x-1,y+ri(-1,1),'o');break;}
+    }
+    else if(f==='trench'){ // abandoned Harrow-held trench line
+      const y=ri(4,6);for(let x=0;x<W;x++){if(m[y][x]==='.'&&R()<0.85)m[y][x]='T';if(m[y+1][x]==='.'&&R()<0.5)m[y+1][x]=R()<0.6?'S':'x';}
+      for(let i=0;i<3;i++){const x=ri(0,W-1);m[y][x]='.';}
+    }
+    else if(f==='ruins'){ // a few broken buildings
+      const n=ri(2,3);for(let b=0;b<n;b++)for(let k=0;k<20;k++){const w=ri(3,5),h=ri(3,4),x=ri(0,W-w),y=ri(1,12);if(!area(x,y,w,h))continue;
+        for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const edge=yy===y||yy===y+h-1||xx===x||xx===x+w-1;if(edge)m[yy][xx]=R()<0.72?'W':'r';else if(R()<0.2)m[yy][xx]='r';}
+        m[y+h-1][x+ri(1,w-2)]='.';break;}
+    }
+    else if(f==='woods'){for(let k=0;k<2;k++){const cx=ri(2,W-3),cy=ri(3,12);for(let i=0;i<ri(5,9);i++)set(cx+ri(-2,2),cy+ri(-2,2),'t');}}
+    else if(f==='rocks'){for(let k=0;k<ri(2,4);k++){const cx=ri(1,W-2),cy=ri(2,13);for(let i=0;i<ri(2,4);i++)set(cx+ri(-1,1),cy+ri(-1,1),'R');}}
+    else if(f==='wire'){const y=ri(12,13);for(let x=0;x<W;x++)if(R()<0.6)set(x,y,'x');}
+    else if(f==='cart'){for(let i=0;i<ri(1,2);i++)set(ri(1,W-2),ri(3,13),'c');}
+  }
+  // scatter: shell holes and a little cover everywhere
+  for(let i=0;i<ri(8,14);i++)set(ri(0,W-1),ri(2,13),setK==='alpine'&&R()<0.4?'R':'o');
+  for(let i=0;i<ri(3,6);i++)set(ri(0,W-1),ri(2,13),pick(['S','t','r']));
+  // deployment tiles must be free
+  for(const s of SQUAD)m[s.y][s.x]='T';
+  // connectivity: every passable tile and the spire must be reachable from the squad
+  const pass=c=>TILES[c].pass,seen=new Set([16*W+5]),q=[[5,16]];
+  while(q.length){const [x,y]=q.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(!inb(nx,ny)||seen.has(ny*W+nx)||!pass(m[ny][nx]))continue;seen.add(ny*W+nx);q.push([nx,ny]);}}
+  let total=0,unreach=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(pass(m[y][x])){total++;if(!seen.has(y*W+x))unreach.push([x,y]);}
+  if(unreach.length>total*0.05)return null;
+  for(const [x,y] of unreach)m[y][x]='S'; // sealed pockets: no one spawns there
+  let spireOk=false;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m[y][x]==='P')for(const [dx,dy] of DIRS8){const nx=x+dx,ny=y+dy;if(inb(nx,ny)&&seen.has(ny*W+nx))spireOk=true;}
+  if(!spireOk)return null;
+  // enough room for enemy pods in the Harrow half
+  let room=0;for(let y=0;y<=13;y++)for(let x=0;x<W;x++)if(seen.has(y*W+x)&&m[y][x]!=='T')room++;
+  if(room<120)return null;
+  return m;
+}
 
 // ================= TUTORIAL (first 3 missions) + mobile game shell =================
 const TUTS=[
