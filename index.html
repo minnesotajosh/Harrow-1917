@@ -143,6 +143,16 @@
   body.coaching #logline{display:none!important}
   #gearbtn{position:absolute;right:8px;top:6px}
   body.fullmap #top{padding-right:56px}
+  #tgtbar{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;background:rgba(15,13,10,.94);border:2px solid #8a2a1a;padding:6px;box-shadow:0 3px 12px #000;max-width:96vw}
+  #tgtbar .cy{width:48px;height:48px;font-size:20px;text-align:center;padding:0;margin:0}
+  #tgtbar .ti{display:flex;flex-direction:column;min-width:96px;font:12px monospace;color:var(--dim)}#tgtbar .ti b{color:#e8c8b8;font-size:13px}
+  #tgtbar .pc{font:bold 24px monospace;min-width:58px;text-align:center}
+  #tgtbar .go{height:48px;padding:0 16px;margin:0;background:#8a2a1a;border:2px solid #e8714e;color:#fff3e0;font:bold 15px monospace}
+  #tgtbar .none{font:13px monospace;color:#e88a6a;padding:0 10px}#tgtbar .x{width:40px;height:40px;margin:0;padding:0;text-align:center}
+  #tgtmark{position:absolute;display:none;z-index:3;transform:translateX(-50%);color:#ff5a3a;font:bold 26px monospace;text-shadow:0 0 6px #000,0 2px 0 #000;pointer-events:none;animation:bob .7s infinite alternate}
+  @keyframes bob{to{margin-top:-6px}}
+  body.targeting #logline{display:none!important}
+  #ring button:disabled{opacity:.28;filter:grayscale(1)}
   #coach{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:min(420px,92vw);display:none;z-index:6;background:#e8dcbc;color:#2a2116;border:2px solid #8a2a1a;box-shadow:0 4px 16px #000;padding:10px 12px;font:15px Georgia;line-height:1.35}
   #coach button{display:block;margin:8px auto 0;padding:8px 22px;background:#3b2a1a;color:#e9dfc3;text-align:center}
   #coach small{display:block;text-align:right;color:#8a6a48;font-size:11px;margin-top:4px}
@@ -196,7 +206,7 @@
 <div id="app">
   <div id="top"><h1>HARROW&nbsp;1917</h1><span id="objective"></span><span><button id="globebtn" onclick="showView('globe')" style="padding:3px 8px;font:12px monospace;margin-right:4px">GLOBE (G)</button><button id="basebtn" onclick="showView('base')" style="padding:3px 8px;font:12px monospace;margin-right:10px">BASE (B)</button><button id="musicbtn" onclick="toggleMusic()" style="padding:3px 8px;font:12px monospace;margin-right:6px">♪ MUSIC OFF (M)</button><button id="sfxbtn" onclick="toggleSfx()" style="padding:3px 8px;font:12px monospace;margin-right:10px">SFX ON (N)</button><span id="turninfo"></span><button id="gearbtn" onclick="openSettings()" data-tip="Settings" data-desc="Music, sound, pixel size, retreat or new campaign.">⚙</button></span></div>
   <div id="main">
-    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="coach"></div><button id="fab" onclick="fabTap()"></button><div id="tabs"><button id="tabmap" onclick="showView('globe')" data-tip="War map" data-desc="Contacts, dread and time.">🌐<span>MAP</span></button><button id="tabup" onclick="showView('base')" data-tip="Upgrades" data-desc="Unlock and upgrade classes with loot.">⬆<span>UPGRADES</span></button></div><div id="ring"></div><div id="stratui"></div><div id="squadbar"></div><div id="logline"></div><div id="tip"></div><div id="touchbar"><button onclick="touchKey('q')" title="Rotate">⟲</button><button onclick="touchKey('e')" title="Rotate">⟳</button><button onclick="touchZoom(0.8)">+</button><button onclick="touchZoom(1.25)">−</button></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
+    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="coach"></div><div id="tgtbar" style="display:none"></div><div id="tgtmark">▼</div><button id="fab" onclick="fabTap()"></button><div id="tabs"><button id="tabmap" onclick="showView('globe')" data-tip="War map" data-desc="Contacts, dread and time.">🌐<span>MAP</span></button><button id="tabup" onclick="showView('base')" data-tip="Upgrades" data-desc="Unlock and upgrade classes with loot.">⬆<span>UPGRADES</span></button></div><div id="ring"></div><div id="stratui"></div><div id="squadbar"></div><div id="logline"></div><div id="tip"></div><div id="touchbar"><button onclick="touchKey('q')" title="Rotate">⟲</button><button onclick="touchKey('e')" title="Rotate">⟳</button><button onclick="touchZoom(0.8)">+</button><button onclick="touchZoom(1.25)">−</button></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
     <div id="side"><div id="stratside" style="display:none;flex-direction:column;gap:6px"></div><div id="tacside" style="display:flex;flex-direction:column;gap:6px">
       <div class="box"><h3>Section</h3><div id="squad"></div></div>
       <div class="box"><h3 id="selname">Orders</h3><div id="loadout"></div><div id="acts"></div></div>
@@ -768,7 +778,30 @@ async function shootAction(u,t,kind){
 async function triage(m){m.charges--;m.ap=0;sfx('heal');let n=0;for(const s of squadAlive())if(cheb(s,m)<=2&&s.hp<s.maxHp){const h=Math.min(2+((m.healAmt||4)-4),s.maxHp-s.hp);s.hp+=h;n++;addFloat(s,'+'+h,'#8fe07a');}log(`${who(m)} works down the line: ${n} soldier${n===1?'':'s'} patched up.`,'good');await sleep(300);}
 async function fireFlare(m,x,y){m.charges--;m.ap=0;sfx('flare');fxArc(m,x,y,400);await sleep(400);flares.push({x,y,r:4,turn});refreshVision();await checkActivations();log(`${who(m)} fires a flare.`);addFloat(m,'FLARE','#fff38a');}
 async function placeSandbag(m,x,y){m.charges--;m.ap=0;setTile(x,y,'S');sfx('step');refreshVision();log(`${who(m)} builds a sandbag wall.`);addFloat(m,'SANDBAGS','#cfc7b0');await sleep(250);}
-function setMode(m){mode=m;updateUI();}
+function setMode(m){mode=m;tgt=null;if(isTargeting())pickTarget(0);updateUI();}
+// ---- target cycling: in a firing mode, ◀ ▶ step through enemies you can hit, FIRE shoots the chosen one ----
+let tgt=null;
+function isTargeting(){return mode==='shoot'||TARGET_MODES.includes(mode);}
+function tgtOpts(u){return mode==='headshot'?{headshot:true}:mode==='steady'?{steady:true}:mode==='rapid'?{rapid:true}:{};}
+function targetList(){if(!sel)return [];const o=tgtOpts(sel);return targetsFor(sel).sort((a,b)=>hitInfo(sel,b,sel.x,sel.y,o).chance-hitInfo(sel,a,sel.x,sel.y,o).chance||dist(sel.x,sel.y,a.x,a.y)-dist(sel.x,sel.y,b.x,b.y));}
+function pickTarget(step){const L=targetList();if(!L.length){tgt=null;return;}let i=tgt?L.indexOf(tgt):-1;i=i<0?0:(i+step+L.length)%L.length;tgt=L[i];hover={x:tgt.x,y:tgt.y};focusOn((sel.x+tgt.x)/2,(sel.y+tgt.y)/2);if(step)sfx('select');updateInfo();}
+function fireTarget(){if(!tgt||!sel||!canDo(mode==='shoot'?'shoot':'ability'))return;const m=sel,t=tgt,k=mode;tgt=null;doAction(()=>shootAction(m,t,k));}
+let tbKey='';
+function updateTargetBar(){const el=$('tgtbar');if(!el)return;
+  const show=VIEW==='tactical'&&sel&&sel.alive&&sel.ap>0&&phase==='player'&&!busy&&!over&&isTargeting();
+  document.body.classList.toggle('targeting',!!show);
+  const mk=$('tgtmark');if(mk){if(show&&tgt&&tgt.mesh){const [x,y]=proj(headPos(tgt));mk.style.left=x+'px';mk.style.top=(y-34)+'px';mk.style.display='block';}else mk.style.display='none';}
+  if(!show){if(el.style.display!=='none'){el.style.display='none';tbKey='';}return;}
+  const L=targetList();if(tgt&&(!tgt.alive||!L.includes(tgt)))tgt=null;if(!tgt&&L.length)pickTarget(0);
+  const h=tgt?hitInfo(sel,tgt,sel.x,sel.y,tgtOpts(sel)):null,key=[mode,sel.id,tgt&&tgt.id,L.length,h&&h.chance,tgt&&tgt.hp].join('|');if(key===tbKey)return;tbKey=key;
+  const w=WEAPONS[sel.weapon],nm=mode==='shoot'?'FIRE':ABILITIES[mode].name.toUpperCase();
+  el.innerHTML=!tgt?`<span class="none">NO TARGETS IN VIEW</span><button class="x" onclick="setMode('move')">✕</button>`
+   :`<button class="cy" ${L.length>1?'':'disabled'} onclick="pickTarget(-1)" data-tip="Previous target">◀</button>
+    <div class="ti" data-tip="${esc(tgt.label)}" data-desc="${esc(h.parts.map(p=>`${p[0]} ${p[1]>0?'+':''}${p[1]}`).join(' · '))}"><b>${esc(tgt.label.toUpperCase())}</b><span>HP ${tgt.hp}/${tgt.maxHp} · ${L.indexOf(tgt)+1}/${L.length}</span></div>
+    <div class="pc" style="color:${h.chance>=65?'#9fd18b':h.chance>=40?'#ffd36b':'#e88a6a'}">${h.chance}%</div>
+    <button class="cy" ${L.length>1?'':'disabled'} onclick="pickTarget(1)" data-tip="Next target">▶</button>
+    <button class="go" onclick="fireTarget()" data-tip="${nm}" data-desc="${w.dmg[0]}–${w.dmg[1]} dmg · crit ${h.crit||0}%">${nm}</button>`;
+  el.style.display='flex';}
 
 // ---------------- input ----------------
 cv.addEventListener('mousemove',e=>{if(VIEW!=='tactical'){stratHover(e);return;}const t=tileFromEvent(e);if(!hover||hover.x!==t.x||hover.y!==t.y){hover=inB(t.x,t.y)?t:null;updateInfo();}});
@@ -788,7 +821,7 @@ cv.addEventListener('click',e=>{
   if(mode==='bomb'){if(explored[y][x]&&dist(sel.x,sel.y,x,y)<=BOMB_RANGE){const m=sel;doAction(()=>throwBomb(m,x,y));}else setMode('move');return;}
   if(u&&u.team==='harrow'&&vis[y][x]){
     if(!targetsFor(sel).includes(u)){addFloat(sel,'NO LINE OF FIRE','#e88a6a');return;}
-    if(TARGET_MODES.includes(mode)){const m=sel,k=mode;doAction(()=>shootAction(m,u,k));return;}
+    if(isTargeting()){if(tgt!==u){tgt=u;hover={x,y};updateInfo();tbKey='';sfx('select');return;}fireTarget();return;}
     if(sel.ammo<=0){addFloat(sel,'EMPTY: RELOAD (4)','#ffd36b');return;}
     if(TOUCH&&(!hover||hover.x!==x||hover.y!==y)){hover={x,y};updateInfo();addFloat(u,`TAP AGAIN TO FIRE ${hitInfo(sel,u).chance}%`,'#ffd36b');return;}
     const m=sel;doAction(()=>shootAction(m,u,'shoot'));return;}
@@ -805,6 +838,8 @@ document.addEventListener('keydown',e=>{
   if(VIEW!=='tactical'){if(stratKey(e))return;}else if('gGbB'.includes(k)&&k.length===1){banner('IN THE FIELD');return;}
   if(k==='1')order('shoot');else if(k==='2')order('overwatch');else if(k==='3')order('hunker');
   else if(k==='4')order('reload');else if(k==='5')order('ability');
+  else if(isTargeting()&&(k==='Tab'||k==='ArrowRight'||k==='ArrowLeft')){e.preventDefault();pickTarget(k==='ArrowLeft'?-1:1);tbKey='';}
+  else if(isTargeting()&&(k==='Enter'||k==='f'||k==='F')){e.preventDefault();fireTarget();}
   else if(k==='Tab'){e.preventDefault();if(!busy&&phase==='player'){selectNext();updateUI();}}
   else if(k==='Escape')setMode('move');
   else if(k==='Enter'||k===' '){e.preventDefault();endPlayerTurn();}
@@ -1880,8 +1915,8 @@ function showLogline(msg,cls){const el=$('logline');if(!el)return;el.textContent
 let lastT=performance.now();
 function frame(now){
   const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
-  if(VIEW!=='tactical'){stratFrame(now,dt);updateRing();}
-  else if(map&&tiles){updateRing();updateSquadbar();updateCam(dt);updateFog();updateUnits(now,dt);updateOverlays(now);updateEffects(now);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawHud(now);}
+  if(VIEW!=="tactical"){stratFrame(now,dt);updateRing();updateTargetBar();}
+  else if(map&&tiles){updateRing();updateTargetBar();updateSquadbar();updateCam(dt);updateFog();updateUnits(now,dt);updateOverlays(now);updateEffects(now);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawHud(now);}
   requestAnimationFrame(frame);
 }
 
