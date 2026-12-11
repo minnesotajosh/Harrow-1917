@@ -151,6 +151,19 @@
   #tgtbar .none{font:13px monospace;color:#e88a6a;padding:0 10px}#tgtbar .x{width:40px;height:40px;margin:0;padding:0;text-align:center}
   #tgtmark{position:absolute;display:none;z-index:3;transform:translateX(-50%);color:#ff5a3a;font:bold 26px monospace;text-shadow:0 0 6px #000,0 2px 0 #000;pointer-events:none;animation:bob .7s infinite alternate}
   @keyframes bob{to{margin-top:-6px}}
+  #ring button.cancel{font:bold 18px monospace;color:#e88a6a;border-color:#8a2a1a}
+  #ring.picked button{width:44px!important;height:44px!important}
+  #unitpanel{position:absolute;left:6px;bottom:76px;z-index:3;width:min(400px,calc(100vw - 12px));background:rgba(15,13,10,.92);border:1px solid var(--edge);border-top:2px solid var(--accent);padding:6px 8px;font:11px monospace;color:var(--ink);line-height:1.3}
+  #unitpanel .uid{display:flex;align-items:center;gap:8px}#unitpanel .uid div{flex:1;display:flex;flex-direction:column}#unitpanel .uid b{font:bold 14px Georgia;color:#f0e4c4}#unitpanel .uid span{color:var(--dim)}
+  #unitpanel .uid em{font-style:normal;font-weight:bold;font-size:12px}
+  #unitpanel .uhp{position:relative;height:14px;background:#2a2418;margin:5px 0 4px;border:1px solid #000}#unitpanel .uhp span{position:absolute;left:0;top:0;bottom:0}#unitpanel .uhp b{position:relative;display:block;text-align:center;font-size:10px;line-height:14px;color:#fff;text-shadow:0 1px 0 #000}
+  #unitpanel .urow{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:3px}#unitpanel .urow>span{display:inline-flex;align-items:center;gap:4px}
+  #unitpanel .pips{display:inline-flex;gap:2px}#unitpanel .pips i{width:4px;height:9px;background:#3a3226;display:inline-block}#unitpanel .pips i.f{background:#e8c85a}
+  #unitpanel .stats span{color:var(--dim)}#unitpanel .tags span{border:1px solid;padding:0 4px;font-size:10px}
+  body.targeting #unitpanel{display:none!important}
+  #tgtbar{bottom:76px!important}
+  body.v-tactical #coach{bottom:auto!important;top:64px!important}
+  body.fullmap #logline{bottom:auto;top:60px}
   body.targeting #logline{display:none!important}
   #ring button:disabled{opacity:.28;filter:grayscale(1)}
   #coach{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:min(420px,92vw);display:none;z-index:6;background:#e8dcbc;color:#2a2116;border:2px solid #8a2a1a;box-shadow:0 4px 16px #000;padding:10px 12px;font:15px Georgia;line-height:1.35}
@@ -206,7 +219,7 @@
 <div id="app">
   <div id="top"><h1>HARROW&nbsp;1917</h1><span id="objective"></span><span><button id="globebtn" onclick="showView('globe')" style="padding:3px 8px;font:12px monospace;margin-right:4px">GLOBE (G)</button><button id="basebtn" onclick="showView('base')" style="padding:3px 8px;font:12px monospace;margin-right:10px">BASE (B)</button><button id="musicbtn" onclick="toggleMusic()" style="padding:3px 8px;font:12px monospace;margin-right:6px">♪ MUSIC OFF (M)</button><button id="sfxbtn" onclick="toggleSfx()" style="padding:3px 8px;font:12px monospace;margin-right:10px">SFX ON (N)</button><span id="turninfo"></span><button id="gearbtn" onclick="openSettings()" data-tip="Settings" data-desc="Music, sound, pixel size, retreat or new campaign.">⚙</button></span></div>
   <div id="main">
-    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="coach"></div><div id="tgtbar" style="display:none"></div><div id="tgtmark">▼</div><button id="fab" onclick="fabTap()"></button><div id="tabs"><button id="tabmap" onclick="showView('globe')" data-tip="War map" data-desc="Contacts, dread and time.">🌐<span>MAP</span></button><button id="tabup" onclick="showView('base')" data-tip="Upgrades" data-desc="Unlock and upgrade classes with loot.">⬆<span>UPGRADES</span></button></div><div id="ring"></div><div id="stratui"></div><div id="squadbar"></div><div id="logline"></div><div id="tip"></div><div id="touchbar"><button onclick="touchKey('q')" title="Rotate">⟲</button><button onclick="touchKey('e')" title="Rotate">⟳</button><button onclick="touchZoom(0.8)">+</button><button onclick="touchZoom(1.25)">−</button></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
+    <div id="wrap"><canvas id="c"></canvas><canvas id="hud"></canvas><div id="banner"></div><div id="coach"></div><div id="unitpanel" style="display:none"></div><div id="tgtbar" style="display:none"></div><div id="tgtmark">▼</div><button id="fab" onclick="fabTap()"></button><div id="tabs"><button id="tabmap" onclick="showView('globe')" data-tip="War map" data-desc="Contacts, dread and time.">🌐<span>MAP</span></button><button id="tabup" onclick="showView('base')" data-tip="Upgrades" data-desc="Unlock and upgrade classes with loot.">⬆<span>UPGRADES</span></button></div><div id="ring"></div><div id="stratui"></div><div id="squadbar"></div><div id="logline"></div><div id="tip"></div><div id="touchbar"><button onclick="touchKey('q')" title="Rotate">⟲</button><button onclick="touchKey('e')" title="Rotate">⟳</button><button onclick="touchZoom(0.8)">+</button><button onclick="touchZoom(1.25)">−</button></div><div id="camhelp">drag to pan · Q/E rotate · WASD pan · wheel zoom · P pixel size</div></div>
     <div id="side"><div id="stratside" style="display:none;flex-direction:column;gap:6px"></div><div id="tacside" style="display:flex;flex-direction:column;gap:6px">
       <div class="box"><h3>Section</h3><div id="squad"></div></div>
       <div class="box"><h3 id="selname">Orders</h3><div id="loadout"></div><div id="acts"></div></div>
@@ -1891,14 +1904,35 @@ function updateRing(){
   const key=[u.id,u.ap,mode,u.ammo,u.charges,targetsFor(u).length].join('|');
   if(key!==ringKey){ringKey=key;
     const b=(act,ic,title,on,desc='')=>`<button class="${on?'on':''}" ${canDo(act)?'':'disabled'} data-tip="${esc(title)}" data-desc="${esc(desc)}" onclick="event.stopPropagation();order('${act}')">${icon(ic,24)}</button>`;
-    const rank='LV '+(u.lvl||1);
-    el.innerHTML=`<div class="badge" data-tip="${esc(u.name)}" data-desc="${esc(`${u.label} · HP ${u.hp}/${u.maxHp} · aim ${u.aim} · move ${u.mob}${u.armor?' · armour '+u.armor:''}`)}">${icon(CICON[u.type]||'c_soldier',24)}<span><b>${u.label.toUpperCase()}</b>${rank} · ${u.ap===2?'MOVE':'ATTACK'}</span></div>`+
-      (u.ammo<=0?b('reload','reload','Reload (empty)',false,MAGDESC[u.weapon]):b('shoot',WICON[u.weapon]||'rifle','Fire '+WEAPONS[u.weapon].name,mode==='shoot',`${WEAPONS[u.weapon].dmg[0]}–${WEAPONS[u.weapon].dmg[1]} dmg · range ${WEAPONS[u.weapon].range} · ${u.ammo}/${u.maxAmmo} rds. Or just tap an enemy.`))+
-      b('overwatch','eye','Overwatch',false,'Shoot the first enemy that moves in view (−15 aim)')+b('hunker','shield','Hunker down',false,'Doubles cover, halves heat-ray burns')+b('reload','reload','Reload',false,`${u.ammo}/${u.maxAmmo} · ${MAGDESC[u.weapon]}`)+
-      b('ability',AICON[u.ability]||'cross',ABILITIES[u.ability].name+(u.charges?' ×'+u.charges:''),mode===u.ability,ABILITIES[u.ability].desc);
-    el.style.display='flex';}
+    const fireB=u.ammo<=0?b('reload','reload','Reload (empty)',false,MAGDESC[u.weapon]):b('shoot',WICON[u.weapon]||'rifle','Fire '+WEAPONS[u.weapon].name,mode==='shoot',`${WEAPONS[u.weapon].dmg[0]}–${WEAPONS[u.weapon].dmg[1]} dmg · range ${WEAPONS[u.weapon].range} · ${u.ammo}/${u.maxAmmo} rds`);
+    const abB=b('ability',AICON[u.ability]||'cross',ABILITIES[u.ability].name+(u.charges?' ×'+u.charges:''),mode===u.ability,ABILITIES[u.ability].desc);
+    if(mode!=='move'){ // an action is chosen: show only it, plus cancel
+      const chosen=mode==='shoot'?fireB:abB;
+      el.innerHTML=chosen+`<button class="cancel" data-tip="Cancel" data-desc="Back to moving." onclick="event.stopPropagation();setMode('move')">✕</button>`;
+    }else el.innerHTML=fireB+b('overwatch','eye','Overwatch',false,'Shoot the first enemy that moves in view (−15 aim)')+b('hunker','shield','Hunker down',false,'Doubles cover, halves heat-ray burns')+b('reload','reload','Reload',false,`${u.ammo}/${u.maxAmmo} · ${MAGDESC[u.weapon]}`)+abB;
+    el.classList.toggle('picked',mode!=='move');el.style.display='flex';}
   const [x,y]=proj(headPos(u)),hw=el.offsetWidth/2+2;el.style.left=Math.max(hw,Math.min(VW-hw,x))+'px';el.style.top=Math.max(48,y-14)+'px';
 }
+// ---- selected soldier panel (bottom of screen) ----
+let upKey='';
+function updateUnitPanel(){const el=$('unitpanel');if(!el)return;const u=sel;
+  const show=VIEW==='tactical'&&u&&u.team==='squad'&&!over&&$('overlay').style.display==='none';
+  if(!show){if(el.style.display!=='none'){el.style.display='none';upKey='';}return;}
+  const cov=u.alive?coverDirsAt(u):[];
+  const key=[u.id,u.hp,u.ap,u.ammo,u.charges,u.overwatch,u.hunker,u.alive,phase,!!(u.suppressedBy&&u.suppressedBy.alive),cov.join()].join('|');if(key===upKey)return;upKey=key;
+  const w=WEAPONS[u.weapon],A=ABILITIES[u.ability],hpP=Math.round(u.hp/u.maxHp*100);
+  const st=[];if(!u.alive)st.push(['KIA','#e88a6a']);if(u.overwatch)st.push(['OVERWATCH','#ffd36b']);if(u.hunker)st.push(['HUNKERED','#9fc3ff']);if(u.suppressedBy&&u.suppressedBy.alive)st.push(['SUPPRESSED','#e88a6a']);
+  st.push(cov.length?[`COVER ${cov.includes(40)?'FULL':'HALF'}`,'#9fd18b']:['NO COVER','#e88a6a']);
+  const apTxt=phase!=='player'?'WAITING':u.ap>=2?'MOVE + ACT':u.ap===1?'ACT':'DONE',apCol=u.ap>=2?'#7fb2e8':u.ap===1?'#ff9a6a':'#777';
+  const pips=Array.from({length:u.maxAmmo},(_,i)=>`<i class="${i<u.ammo?'f':''}"></i>`).join('');
+  el.innerHTML=`<div class="uid">${icon(CICON[u.type]||'c_soldier',34)}<div><b>${esc(u.name)}</b><span>${esc(u.label)} · LV ${u.lvl||1}</span></div><em style="color:${apCol}">${apTxt}</em></div>
+   <div class="uhp"><span style="width:${hpP}%;background:${hpP>60?'#7ac25a':hpP>30?'#e8c85a':'#e8584e'}"></span><b>HP ${u.hp}/${u.maxHp}</b></div>
+   <div class="urow"><span data-tip="${esc(w.name)}" data-desc="${w.dmg[0]}–${w.dmg[1]} dmg · range ${w.range} · crit ${w.crit+(u.critBonus||0)}%">${icon(WICON[u.weapon]||'rifle',16)} ${esc(w.name)} <span class="pips">${pips}</span></span>
+     <span data-tip="${esc(A.name)}" data-desc="${esc(A.desc)}">${icon(AICON[u.ability]||'cross',16)} ${esc(A.name)}${CHARGES[u.ability]?` ×${u.charges}`:''}</span></div>
+   <div class="urow stats"><span>AIM ${u.aim}</span><span>MOVE ${u.mob}</span><span>SIGHT ${u.vision}</span>${u.defense?`<span>EVADE ${u.defense}</span>`:''}${u.armor?`<span>ARMOUR ${u.armor}</span>`:''}</div>
+   <div class="urow tags">${st.map(([t,c])=>`<span style="color:${c};border-color:${c}">${t}</span>`).join('')}</div>`;
+  el.style.display='block';}
+function coverDirsAt(u){const out=[];for(const [dx,dy] of DIRS4){const nx=u.x+dx,ny=u.y+dy;if(inB(nx,ny)&&T(nx,ny).cover)out.push(T(nx,ny).cover);}if(T(u.x,u.y).trench)out.push(40);else if(T(u.x,u.y).crater)out.push(20);return out;}
 let sqKey='';
 function updateSquadbar(){
   const el=$('squadbar');if(!el||VIEW!=='tactical')return;
@@ -1915,8 +1949,8 @@ function showLogline(msg,cls){const el=$('logline');if(!el)return;el.textContent
 let lastT=performance.now();
 function frame(now){
   const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
-  if(VIEW!=="tactical"){stratFrame(now,dt);updateRing();updateTargetBar();}
-  else if(map&&tiles){updateRing();updateTargetBar();updateSquadbar();updateCam(dt);updateFog();updateUnits(now,dt);updateOverlays(now);updateEffects(now);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawHud(now);}
+  if(VIEW!=="tactical"){stratFrame(now,dt);updateRing();updateTargetBar();updateUnitPanel();}
+  else if(map&&tiles){updateRing();updateTargetBar();updateUnitPanel();updateSquadbar();updateCam(dt);updateFog();updateUnits(now,dt);updateOverlays(now);updateEffects(now);renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postScene,postCam);drawHud(now);}
   requestAnimationFrame(frame);
 }
 
